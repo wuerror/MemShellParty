@@ -13,6 +13,9 @@ import com.reajason.javaweb.packer.deserialize.hessian.HessianXSLTScriptEnginePa
 import com.reajason.javaweb.packer.deserialize.java.*;
 import com.reajason.javaweb.packer.el.ELPacker;
 import com.reajason.javaweb.packer.freemarker.FreemarkerPacker;
+import com.reajason.javaweb.packer.freemarker.FreemarkerScriptEnginePacker;
+import com.reajason.javaweb.packer.freemarker.FreemarkerSpELSpringGzipJDK17Packer;
+import com.reajason.javaweb.packer.freemarker.FreemarkerSpELSpringGzipPacker;
 import com.reajason.javaweb.packer.groovy.GroovyClassDefinerPacker;
 import com.reajason.javaweb.packer.groovy.GroovyPacker;
 import com.reajason.javaweb.packer.groovy.GroovyScriptEnginePacker;
@@ -50,6 +53,11 @@ import com.reajason.javaweb.packer.velocity.VelocityPacker;
 import com.reajason.javaweb.packer.xmldecoder.XMLDecoderDefineClassPacker;
 import com.reajason.javaweb.packer.xmldecoder.XMLDecoderPacker;
 import com.reajason.javaweb.packer.xmldecoder.XMLDecoderScriptEnginePacker;
+import com.reajason.javaweb.packer.xslt.XSLTPacker;
+import com.reajason.javaweb.packer.xslt.XSLTScriptEnginePacker;
+import com.reajason.javaweb.packer.xxljob.XxlJobHessianPacker;
+import com.reajason.javaweb.packer.xxljob.XxlJobJsonPacker;
+import com.reajason.javaweb.packer.xxljob.XxlJobPacker;
 import lombok.Getter;
 
 import java.util.List;
@@ -139,11 +147,20 @@ public enum Packers {
     GroovyScriptEngine(new GroovyScriptEnginePacker(), GroovyPacker.class),
 
     Freemarker(new FreemarkerPacker()),
+    FreemarkerScriptEngine(new FreemarkerScriptEnginePacker(), FreemarkerPacker.class),
+    FreemarkerSpELSpringGzip(new FreemarkerSpELSpringGzipPacker(), FreemarkerPacker.class),
+    FreemarkerSpELSpringGzipJDK17(new FreemarkerSpELSpringGzipJDK17Packer(), FreemarkerPacker.class),
     Velocity(new VelocityPacker()),
     JinJava(new JinJavaPacker()),
     XMLDecoder(new XMLDecoderPacker()),
     XMLDecoderScriptEngine(new XMLDecoderScriptEnginePacker(), XMLDecoderPacker.class),
     XMLDecoderDefineClass(new XMLDecoderDefineClassPacker(), XMLDecoderPacker.class),
+
+    /**
+     * XSLT 打包器
+     */
+    XSLT(new XSLTPacker()),
+    XSLTScriptEngine(new XSLTScriptEnginePacker(), XSLTPacker.class),
 
     /**
      * Java 反序列化打包器
@@ -180,6 +197,8 @@ public enum Packers {
     GroovyTransformJar(new GroovyTransformJarPacker()),
 
     XxlJob(new XxlJobPacker()),
+    XxlJobJson(new XxlJobJsonPacker(), XxlJobPacker.class),
+    XxlJobHessian(new XxlJobHessianPacker(), XxlJobPacker.class),
     ;
     private final Packer instance;
     private Class<?> parentPacker = null;

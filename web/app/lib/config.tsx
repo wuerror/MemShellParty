@@ -1,6 +1,21 @@
 import type { LinkItemType } from "fumadocs-ui/layouts/shared";
 
+import { ExternalLinkIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { env } from "@/config";
+
+type NavLabelKey = "MemShellGenerator" | "ProbeShellGenerator" | "documents" | "about";
+
+function NavLabel({ translationKey }: { translationKey: NavLabelKey }) {
+  const { t } = useTranslation("common");
+
+  return t(translationKey);
+}
+
+const basePath = env.BASE_PATH?.replace(/^\/+|\/+$/g, "") ?? "";
+const docsUrl = `/${basePath ? `${basePath}/` : ""}docs`;
 
 export const siteConfig = {
   name: "MemShellParty",
@@ -13,19 +28,25 @@ export const siteConfig = {
   blog: "https://reajason.eu.org",
   navLinks: [
     {
-      text: "MemShellGenerator",
+      text: <NavLabel translationKey="MemShellGenerator" />,
       url: "/memshell",
     },
     {
-      text: "ProbeShellGenerator",
+      text: <NavLabel translationKey="ProbeShellGenerator" />,
       url: "/probeshell",
     },
     {
-      text: "Documents",
-      url: "/docs",
+      text: (
+        <span className="inline-flex items-center gap-1.5">
+          <NavLabel translationKey="documents" />
+          <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+        </span>
+      ),
+      url: docsUrl,
+      external: true,
     },
     {
-      text: "About",
+      text: <NavLabel translationKey="about" />,
       url: "/about",
     },
     {

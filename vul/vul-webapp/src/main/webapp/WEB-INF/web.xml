@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://java.sun.com/xml/ns/javaee"
-         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
-         id="WebApp_ID" version="2.5">
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+         id="WebApp_ID" version="3.0">
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
@@ -31,6 +31,15 @@
     <servlet-mapping>
         <servlet-name>js</servlet-name>
         <url-pattern>/js</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>xslt</servlet-name>
+        <servlet-class>XSLTServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>xslt</servlet-name>
+        <url-pattern>/xslt</url-pattern>
     </servlet-mapping>
 
     <servlet>
