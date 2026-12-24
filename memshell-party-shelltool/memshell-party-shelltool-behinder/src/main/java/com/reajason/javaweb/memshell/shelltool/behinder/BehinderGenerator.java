@@ -1,5 +1,7 @@
 package com.reajason.javaweb.memshell.shelltool.behinder;
 
+import com.reajason.javaweb.InvalidInputException;
+import com.reajason.javaweb.memshell.ShellType;
 import com.reajason.javaweb.memshell.config.ShellConfig;
 import com.reajason.javaweb.memshell.generator.ByteBuddyShellGenerator;
 import com.reajason.javaweb.utils.DigestUtils;
@@ -36,13 +38,14 @@ public class BehinderGenerator extends ByteBuddyShellGenerator<BehinderConfig> {
 
     private String getCustomShellTemplateClassName() {
         String shellType = shellConfig.getShellType();
-        if (shellType.contains("Filter")) {
+        if (ShellType.FILTER.equals(shellType) || ShellType.JAKARTA_FILTER.equals(shellType)) {
             return CUSTOM_FILTER_TEMPLATE;
-        } else if (shellType.contains("Servlet")) {
+        } else if (ShellType.SERVLET.equals(shellType) || ShellType.JAKARTA_SERVLET.equals(shellType)) {
             return CUSTOM_SERVLET_TEMPLATE;
-        } else if (shellType.contains("Listener")) {
+        } else if (ShellType.LISTENER.equals(shellType) || ShellType.JAKARTA_LISTENER.equals(shellType)) {
             return CUSTOM_LISTENER_TEMPLATE;
         }
-        return CUSTOM_FILTER_TEMPLATE;
+        throw new InvalidInputException("Behinder CUSTOM protocol only supports Filter/Servlet/Listener shell types, got: "
+                + shellType);
     }
 }

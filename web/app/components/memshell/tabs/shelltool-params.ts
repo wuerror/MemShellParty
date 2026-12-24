@@ -22,5 +22,5 @@ export function displayedShellToolParams(
   params: ShellToolConfigParam[],
   hideRandomizable: boolean,
 ): ShellToolConfigParam[] {
-  return hideRandomizable ? params.filter(isRemoteParam) : params;
+  return hideRandomizable ? params.filter((param) => !isRandomizableParam(param)) : params;
 }

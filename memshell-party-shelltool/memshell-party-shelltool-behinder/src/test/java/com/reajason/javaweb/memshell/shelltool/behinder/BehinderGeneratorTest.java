@@ -1,5 +1,6 @@
 package com.reajason.javaweb.memshell.shelltool.behinder;
 
+import com.reajason.javaweb.InvalidInputException;
 import com.reajason.javaweb.Server;
 import com.reajason.javaweb.memshell.ShellTool;
 import com.reajason.javaweb.memshell.ShellType;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BehinderGeneratorTest {
@@ -35,6 +37,12 @@ class BehinderGeneratorTest {
                 StandardCharsets.ISO_8859_1);
         assertTrue(constantPool.contains("jakarta/servlet/"));
         assertFalse(constantPool.contains("javax/servlet/"));
+    }
+
+    @Test
+    void customProtocolRejectsUnsupportedShellTypes() {
+        assertThrows(InvalidInputException.class, () -> generate(ShellType.VALVE, BehinderConfig.Protocol.CUSTOM));
+        assertThrows(InvalidInputException.class, () -> generate(ShellType.WEBSOCKET, BehinderConfig.Protocol.CUSTOM));
     }
 
     @Test

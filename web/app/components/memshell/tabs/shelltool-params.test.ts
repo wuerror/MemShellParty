@@ -25,9 +25,21 @@ const remote: ShellToolConfigParam = {
   },
 };
 
+const protocol: ShellToolConfigParam = {
+  name: "protocol",
+  type: "enum",
+  options: ["AES", "CUSTOM"],
+  group: "BASIC",
+};
+
 test("random parameter mode hides regular fields but keeps remote fields visible", () => {
   assert.deepEqual(displayedShellToolParams([regular, remote], true), [remote]);
   assert.deepEqual(displayedShellToolParams([regular, remote], false), [regular, remote]);
+});
+
+test("protocol select stays visible in random parameter mode", () => {
+  assert.equal(isRandomizableParam(protocol), false);
+  assert.deepEqual(displayedShellToolParams([regular, remote, protocol], true), [remote, protocol]);
 });
 
 test("remote-only fields do not participate in random parameter handling", () => {
