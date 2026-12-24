@@ -6,7 +6,7 @@ import com.reajason.javaweb.memshell.ShellTool;
 import com.reajason.javaweb.memshell.ShellType;
 import com.reajason.javaweb.packer.Packers;
 import net.bytebuddy.jar.asm.Opcodes;
-import org.apache.commons.lang3.tuple.Triple;
+import com.reajason.javaweb.utils.tuple.Triple;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.junit.jupiter.Container;
@@ -29,11 +29,14 @@ public class Wildfly9ContainerTest extends AbstractContainerTest {
                     "jboss/wildfly:9.0.1.Final",
                     "/opt/jboss/wildfly/standalone/deployments/app.war")
             .targetJdkVersion(Opcodes.V1_6)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER
+                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .unSupportedCases(List.of(
@@ -42,7 +45,8 @@ public class Wildfly9ContainerTest extends AbstractContainerTest {
             .probeShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
-                    ShellType.LISTENER
+                    ShellType.LISTENER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

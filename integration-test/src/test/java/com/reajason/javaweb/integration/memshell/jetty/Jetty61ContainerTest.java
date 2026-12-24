@@ -23,11 +23,14 @@ public class Jetty61ContainerTest extends AbstractContainerTest {
             .warDeployPath("/usr/local/jetty/webapps/app.war")
             .serverVersion("6")
             .targetJdkVersion(Opcodes.V1_6)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
                     ShellType.HANDLER,
+                    ShellType.RAW_WEBSOCKET,
                     ShellType.JETTY_AGENT_HANDLER
             ))
             .testPackers(List.of(Packers.JSP))
@@ -35,7 +38,8 @@ public class Jetty61ContainerTest extends AbstractContainerTest {
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.HANDLER
+                    ShellType.HANDLER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

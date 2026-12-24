@@ -5,8 +5,8 @@
 
 <div align="center">
 
-[![release](https://img.shields.io/github/v/release/reajason/memshellparty?label=Release&style=flat-square)](https://github.com/ReaJason/MemShellParty/releases)
-[![MavenCentral](https://img.shields.io/maven-central/v/io.github.reajason/generator?label=MavenCentral&style=flat-square)](https://central.sonatype.com/artifact/io.github.reajason/generator)
+[![release](https://img.shields.io/github/v/release/MemShellParty/MemShellParty?label=Release&style=flat-square)](https://github.com/MemShellParty/MemShellParty/releases)
+[![MavenCentral](https://img.shields.io/maven-central/v/io.github.reajason/memshell-party-bom?label=MavenCentral&style=flat-square)](https://central.sonatype.com/artifact/io.github.reajason/memshell-party-bom)
 [![docker-pulls](https://img.shields.io/docker/pulls/reajason/memshell-party?label=DockerHub%20Pulls&style=flat-square)](https://hub.docker.com/r/reajason/memshell-party)
 </div>
 <div align="center">
@@ -27,14 +27,14 @@ MemShellParty 是一款专注于主流 Web 中间件的内存马快速生成工�
 <p align="center">
   <img src="assets/normal_memshell.png" alt="normal_memshell" width="24%">
   <img src="assets/agent_memshell.png" alt="agent_memshell" width="24%">
-  <img src="assets/dnslog_probe.png" alt="dnslog_probe" width="24%">
+  <img src="assets/probeshell.png" alt="probeshell" width="24%">
   <img src="assets/about_page.png" alt="about_page" width="24%">
 </p>
 
 ## 主要特性
 
 - **无侵入性**：生成的内存马不会影响目标中间件正常流量，即使同时注入十几个不同的内存马。
-- **强兼容性**：覆盖攻防场景下常见中间件和框架，以及 JDK 适配 JDK6 ~ JDK21。
+- **强兼容性**：覆盖攻防场景下常见中间件和框架，以及 JDK 适配 JDK6 ~ JDK25。
 - **高可用性**：对所有支持的中间件框架建立了全面的自动化测试矩阵，确保每一次生成的载荷都具备最高的可用性和稳定性，杜绝实战中的不确定性。
 - **极致轻量化**：通过深度优化的字节码生成策略，MemShellParty 将内存马体积相较于 JMG 等传统工具进行了大幅缩小，常规内存马缩小了
   **30%**，Agent 内存马采用 ASM 技术缩小了 **80%**。
@@ -61,6 +61,8 @@ GlassFish，因为它使用的是 GlassFish 进行的二开）。
 
 对于正在开发的功能可访问（dev 分支）  [https://dev-party.mem.mk](https://dev-party.mem.mk) 抢先体验。
 
+boot 服务内置了符合最新 MCP 协议规范（Streamable HTTP 传输）的 MCP Server，`generate_memshell` 与 `generate_probe_shell` 直接在服务端生成内存马与回显马并返回 payload，端点地址为 `http://127.0.0.1:8080/mcp`，例如 `https://party.mem.mk/mcp` 或 `https://dev-party.mem.mk/mcp`。
+
 ### 本地部署（推荐）
 
 > 适合内网或本地快速部署，直接使用 Docker 启动服务方便快捷
@@ -72,16 +74,38 @@ GlassFish，因为它使用的是 GlassFish 进行的二开）。
 docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party reajason/memshell-party:latest
 
 # 使用 Github Container Registry 源，拉取最新的镜像
-docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.io/reajason/memshell-party:latest
+docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.io/memshellparty/memshell-party:latest
 
 # 网络质量不太好？使用南大 Github Container Registry 镜像源
-docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.nju.edu.cn/reajason/memshell-party:latest
+docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.nju.edu.cn/memshellparty/memshell-party:latest
+```
+
+### Java Swing 桌面版
+
+> 适合不想部署 Web 服务的场景，单个 Jar 双击即用
+
+从 [Releases](https://github.com/MemShellParty/MemShellParty/releases) 下载 `memshell-party-gui-x.y.z.jar`，双击运行，或命令行启动（JDK 8+）：
+
+```bash
+java -jar memshell-party-gui-x.y.z.jar
+```
+
+boot 与桌面完整发行版也支持外置 SPI 插件：将实现 `ServerProvider`、`ShellToolProvider`、`Packer` 的 fat jar 放到启动 jar 同级的 `plugins/`，重启后即可在 REST、MCP 和桌面端使用。插件 jar 可选提供 `META-INF/memshell-party-plugin.properties` 描述名称、版本、作者与发布地址，Web 与桌面端的「关于」会显示只读列表（`GET /api/plugins`）。构建方式、目录覆盖参数与限制见[插件示例](memshell-party-examples/memshell-party-example-plugin/README.md)。官方 Docker 镜像在构建时拉取 [memshell-party-playframework](https://github.com/MemShellParty/memshell-party-playframework)、[memshell-party-dubbo](https://github.com/MemShellParty/memshell-party-dubbo) 与 [memshell-party-blade](https://github.com/MemShellParty/memshell-party-blade) 的最新 release 插件并放到 `/app/plugins/`，开箱即用。
+
+### Woodpecker 插件
+
+> 已经开着 Woodpecker 的时候，不用另开桌面端 / Web 端，直接在里面生成
+
+从 [Releases](https://github.com/MemShellParty/MemShellParty/releases) 下载 `memshell-party-woodpecker-x.y.z.jar`，放进 Woodpecker 根目录的 `plugin/` 里重启框架即可：
+
+```bash
+cp memshell-party-woodpecker-x.y.z.jar /path/to/woodpecker/plugin/
 ```
 
 ## 贡献者
 
-<a href="https://github.com/ReaJason/MemShellParty/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ReaJason/MemShellParty" width="20%" />
+<a href="https://github.com/MemShellParty/MemShellParty/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=MemShellParty/MemShellParty" width="20%" />
 </a>
 
 ## Special Thanks

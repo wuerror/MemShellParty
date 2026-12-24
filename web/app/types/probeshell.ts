@@ -1,10 +1,21 @@
-export type ProbeMethod = "ResponseBody" | "DNSLog" | "Sleep";
+import type { ObfuscationConfig, ObfuscationInfo } from "./memshell";
 
-export type ProbeContent = "BasicInfo" | "Server" | "OS" | "JDK" | "Bytecode" | "Command";
+export type ProbeMethod = "ResponseBody" | "ResponseHeader" | "DNSLog" | "Sleep";
+
+export type ProbeContent =
+  | "BasicInfo"
+  | "Server"
+  | "OS"
+  | "JDK"
+  | "Bytecode"
+  | "Command"
+  | "ScriptEngine"
+  | "Filter";
 
 export interface ProbeConfig {
   probeMethod: string;
   probeContent: string;
+  respHeaderName?: string;
   shellClassName?: string;
   targetJreVersion?: string;
   debug?: boolean;
@@ -12,15 +23,23 @@ export interface ProbeConfig {
   shrink?: boolean;
   staticInitialize?: boolean;
   lambdaSuffix?: boolean;
+  obfuscation?: ObfuscationConfig;
+}
+
+export interface SleepRule {
+  server: string;
+  sleepSeconds: number;
 }
 
 export interface ProbeContentConfig {
   host?: string;
   seconds?: number;
   sleepServer?: string;
+  sleepRules?: SleepRule[];
   server?: string;
   reqParamName?: string;
   commandTemplate?: string;
+  respHeaderName?: string;
 }
 
 export interface DNSLogConfig {
@@ -28,14 +47,17 @@ export interface DNSLogConfig {
 }
 
 export interface SleepConfig {
-  server: string;
-  sleepServer: string;
+  /** New responses contain ordered rules; legacy history may only contain server + seconds. */
+  sleepRules?: SleepRule[];
+  server?: string;
+  seconds?: number;
 }
 
-export interface ResponseBodyConfig {
+export interface ResponseConfig {
   server: string;
-  reqParamName: string;
+  reqParamName?: string;
   commandTemplate: string;
+  respHeaderName?: string;
 }
 
 export interface PayloadFormValues {
@@ -47,8 +69,11 @@ export interface PayloadFormValues {
   host?: string;
   server?: string;
   reqParamName?: string;
+  commandTemplate?: string;
+  respHeaderName?: string;
   sleepServer?: string;
   seconds?: number;
+  sleepRules: SleepRule[];
   packingMethod: string;
 }
 
@@ -62,5 +87,6 @@ export interface ProbeShellResult {
   shellSize: number;
   shellBytesBase64Str: string;
   probeConfig: ProbeConfig;
-  probeContentConfig: DNSLogConfig | ResponseBodyConfig | SleepConfig;
+  probeContentConfig: DNSLogConfig | ResponseConfig | SleepConfig;
+  obfuscationInfo?: ObfuscationInfo;
 }

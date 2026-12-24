@@ -8,11 +8,15 @@ import com.reajason.javaweb.memshell.MemShellGenerator;
 import com.reajason.javaweb.memshell.MemShellResult;
 import com.reajason.javaweb.memshell.ShellTool;
 import com.reajason.javaweb.memshell.ShellType;
-import com.reajason.javaweb.memshell.config.CommandConfig;
+import com.reajason.javaweb.memshell.shelltool.command.CommandConfig;
 import com.reajason.javaweb.memshell.config.InjectorConfig;
 import com.reajason.javaweb.memshell.config.ShellConfig;
 import com.reajason.javaweb.memshell.config.ShellToolConfig;
+import com.reajason.javaweb.packer.ClassPackerConfig;
 import com.reajason.javaweb.packer.Packers;
+import com.reajason.javaweb.probe.ProbeContent;
+import com.reajason.javaweb.probe.ProbeMethod;
+import com.reajason.javaweb.probe.config.ProbeConfig;
 import lombok.SneakyThrows;
 import net.bytebuddy.jar.asm.Opcodes;
 import okhttp3.FormBody;
@@ -20,7 +24,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import org.apache.commons.lang3.tuple.Pair;
+import com.reajason.javaweb.utils.tuple.Pair;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -37,6 +41,7 @@ import static org.hamcrest.CoreMatchers.anyOf;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.reajason.javaweb.memshell.PackerRegistry;
 
 /**
  * @author ReaJason
@@ -91,7 +96,7 @@ public class JenkinsJetty12ee9ContainerTest extends AbstractContainerTest {
     }
 
     @Override
-    protected void runShellInject(ContainerTestConfig config, String shellType, String shellTool, Packers packer) {
+    protected void runShellInject(ContainerTestConfig config, String shellType, String shellTool, String packer) {
         String url = getUrl();
         Pair<String, String> urls = ShellAssertion.getUrls(url, shellType, shellTool, packer);
         String shellUrl = urls.getLeft().replace("/test", "/scriptText");
@@ -99,7 +104,7 @@ public class JenkinsJetty12ee9ContainerTest extends AbstractContainerTest {
         ShellToolConfig shellToolConfig = ShellAssertion.getShellToolConfig(shellType, shellTool, packer);
         MemShellResult generateResult = ShellAssertion.generate(urlPattern, config.getServer(), config.getServerVersion(),
                 shellType, shellTool, config.getTargetJdkVersion(), shellToolConfig, packer);
-        String payload = packer.getInstance().pack(generateResult.toClassPackerConfig());
+        String payload = PackerRegistry.getInstance().get(packer).pack(ClassPackerConfig.from(generateResult));
 
         injectByScriptText(url, payload);
         ShellAssertion.assertShellIsOk(generateResult, shellUrl, shellTool, shellType, getContainer(), getPythonContainer());
@@ -109,7 +114,7 @@ public class JenkinsJetty12ee9ContainerTest extends AbstractContainerTest {
     protected void runProbeInject(ContainerTestConfig config, String shellType) {
         String url = getUrl();
         String shellTool = ShellTool.Command;
-        Packers packer = Packers.Groovy;
+        String packer = Packers.Groovy;
         Pair<String, String> urls = ShellAssertion.getUrls(url, shellType, shellTool, packer);
         String shellUrl = urls.getLeft().replace("/test", "/scriptText");
         String urlPattern = urls.getRight();
@@ -127,7 +132,10 @@ public class JenkinsJetty12ee9ContainerTest extends AbstractContainerTest {
                 .shellTool(shellTool)
                 .targetJreVersion(probeTargetJdkVersion)
                 .debug(false)
-                .probe(true)
+                .probe(ProbeConfig.builder()
+                        .probeMethod(ProbeMethod.ResponseBody)
+                        .probeContent(ProbeContent.Bytecode)
+                        .build())
                 .build();
         InjectorConfig injectorConfig = InjectorConfig.builder()
                 .urlPattern(urlPattern)
@@ -137,8 +145,8 @@ public class JenkinsJetty12ee9ContainerTest extends AbstractContainerTest {
         CommandConfig commandConfig = CommandConfig.builder()
                 .paramName(paramName)
                 .build();
-        MemShellResult generateResult = MemShellGenerator.generate(shellConfig, injectorConfig, commandConfig);
-        String payload = packer.getInstance().pack(generateResult.toClassPackerConfig());
+        MemShellResult generateResult = new MemShellGenerator().generate(shellConfig, injectorConfig, commandConfig);
+        String payload = PackerRegistry.getInstance().get(packer).pack(ClassPackerConfig.from(generateResult));
 
         String res = injectByScriptText(url, payload);
         assertThat(res, anyOf(

@@ -37,6 +37,7 @@ public class SpringBoot3ContainerTest extends AbstractContainerTest {
             .enableJspPackerTest(false)
             .contextPath("")
             .healthCheckPath("/test")
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SPRING_WEBMVC_JAKARTA_INTERCEPTOR,
                     ShellType.SPRING_WEBMVC_JAKARTA_CONTROLLER_HANDLER,
@@ -56,7 +57,7 @@ public class SpringBoot3ContainerTest extends AbstractContainerTest {
             .targetJdkVersion(Opcodes.V17)
             .supportedShellTypes(List.of(
                     ShellType.JAKARTA_FILTER,
-//                ShellType.LISTENER,
+                    ShellType.JAKARTA_LISTENER,
                     ShellType.JAKARTA_VALVE,
                     ShellType.JAKARTA_WEBSOCKET,
                     ShellType.AGENT_FILTER_CHAIN,
@@ -79,7 +80,7 @@ public class SpringBoot3ContainerTest extends AbstractContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("tomcatCasesProvider")
-    void testTomcat(String imageName, String shellType, String shellTool, Packers packer) {
+    void testTomcat(String imageName, String shellType, String shellTool, String packer) {
         runShellInject(TOMCAT_CONFIG, shellType, shellTool, packer);
     }
 

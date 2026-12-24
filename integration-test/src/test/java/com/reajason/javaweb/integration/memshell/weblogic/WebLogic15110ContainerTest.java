@@ -26,15 +26,19 @@ public class WebLogic15110ContainerTest extends AbstractContainerTest {
             .targetJdkVersion(Opcodes.V21)
             .warFile(ContainerTool.warJakartaFile)
             .jakarta(true)
+            .proxyTarget("python:8000")
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.JAKARTA_SERVLET,
                     ShellType.JAKARTA_FILTER,
                     ShellType.JAKARTA_LISTENER,
                     ShellType.JAKARTA_WEBSOCKET,
+                    ShellType.JAKARTA_RAW_WEBSOCKET,
                     ShellType.WEBLOGIC_AGENT_SERVLET_CONTEXT
             ))
             .unSupportedShellTools(List.of(ShellTool.AntSword))
-            .testPackers(List.of(Packers.Base64))
+            .testPackers(List.of(Packers.DefaultBase64))
             .probeShellTypes(List.of(
                     ShellType.JAKARTA_SERVLET,
                     ShellType.JAKARTA_FILTER,
@@ -44,7 +48,9 @@ public class WebLogic15110ContainerTest extends AbstractContainerTest {
 
     static Network network = newNetwork();
     @Container
-    public static final GenericContainer<?> python = buildPythonContainer(network);
+    public static final GenericContainer<?> python = buildPythonContainer(network)
+            .withNetworkAliases("python")
+            .withCommand("python", "-m", "http.server", "8000", "--bind", "0.0.0.0");
 
     @Container
     public static final GenericContainer<?> container = buildContainer(CONFIG, network);

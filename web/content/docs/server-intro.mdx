@@ -26,23 +26,27 @@ Tomcat 使用的是自己 Catalina 模块提供的 Servlets 实现，限制较�
 <div className="tomcat-version-table">
 <figure>
 
-| Version         | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | Valve | JakartaValve | ProxyValve | JakartaProxyValve | WebSocket | JakartaWebSocket | Upgrade | AgentFilterChain | AgentContextValve |
-| --------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :---: | :----------: | :--------: | :---------------: | :-------: | :--------------: | :-----: | :--------------: | :---------------: |
-| Tomcat 5.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |           |                  |         |        ✔️        |        ✔️         |
-| Tomcat 6.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |           |                  |         |        ✔️        |        ✔️         |
-| Tomcat 7.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |         |        ✔️        |        ✔️         |
-| Tomcat 8.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |   ✔️    |        ✔️        |        ✔️         |
-| Tomcat 9.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |   ✔️    |        ✔️        |        ✔️         |
-| Tomcat 10.x     |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |   ✔️    |        ✔️        |        ✔️         |
-| Tomcat 11.x     |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |   ✔️    |        ✔️        |        ✔️         |
-| Spring Boot 1.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |   ✔️    |        ✔️        |        ✔️         |
-| Spring Boot 2.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |   ✔️    |        ✔️        |        ✔️         |
-| Spring Boot 3.x |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |   ✔️    |        ✔️        |        ✔️         |
-| BES 9.5.1       |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |         |        ✔️        |        ✔️         |
+| Version         | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | Valve | JakartaValve | ProxyValve | JakartaProxyValve | WebSocket | JakartaWebSocket | RawWebSocket | JakartaRawWebSocket | Upgrade | AgentFilterChain | AgentContextValve |
+| --------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :---: | :----------: | :--------: | :---------------: | :-------: | :--------------: | :----------: | :-----------------: | :-----: | :--------------: | :---------------: |
+| Tomcat 5.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |           |                  |      ✔️      |                     |         |        ✔️        |        ✔️         |
+| Tomcat 6.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |           |                  |      ✔️      |                     |         |        ✔️        |        ✔️         |
+| Tomcat 7.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |         |        ✔️        |        ✔️         |
+| Tomcat 8.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |   ✔️    |        ✔️        |        ✔️         |
+| Tomcat 9.x      |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |   ✔️    |        ✔️        |        ✔️         |
+| Tomcat 10.x     |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |              |         ✔️         |   ✔️    |        ✔️        |        ✔️         |
+| Tomcat 11.x     |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |              |         ✔️         |   ✔️    |        ✔️        |        ✔️         |
+| Spring Boot 1.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |   ✔️    |        ✔️        |        ✔️         |
+| Spring Boot 2.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |   ✔️    |        ✔️        |        ✔️         |
+| Spring Boot 3.x |         |       ✔️       |        |      ✔️       |          |       ✔️        |       |      ✔️      |            |        ✔️         |           |        ✔️        |              |         ✔️         |   ✔️    |        ✔️        |        ✔️         |
+| BES 9.5.1       |   ✔️    |                |   ✔️   |               |    ✔️    |                 |  ✔️   |              |     ✔️     |                   |    ✔️     |                  |      ✔️      |                     |         |        ✔️        |        ✔️         |
 
 <figcaption align="center">表 1：Tomcat 各版本内存马挂载类型参考表</figcaption>
 </figure>
 </div>
+
+RawWebSocket 不依赖容器的 WebSocket 实现，helper 会自动识别 BIO / APR / NIO / NIO2 以及 8.5+ 的
+SocketWrapper，Tomcat 5 ~ 9 可直接使用；Tomcat 10/11 选择 JakartaRawWebSocket。不需要事先确认 Tomcat
+版本或 Connector 协议。
 
 <style>{`
   .tomcat-version-table table th:first-child,
@@ -55,34 +59,43 @@ Tomcat 使用的是自己 Catalina 模块提供的 Servlets 实现，限制较�
 
 > 官网：https://jetty.org/
 
-Jetty6 版本使用的包名为 `org.mortbay.jetty`，而 7 以上使用的是 `org.eclipse.jetty`，在测试最新的 Jenkins 时，发现 Jetty12
-版本支持 ee8 ~ ee11 的环境，包名对应的是 `org.eclipse.jetty.ee8`，这些在 MemShellParty 中均已支持，因此服务类型选 Jetty
+Jetty5 和 Jetty6 版本使用的包名为 `org.mortbay.jetty`，而 7 以上使用的是 `org.eclipse.jetty`，在测试最新的 Jenkins
+时，发现 Jetty12 版本支持 ee8 ~ ee11 的环境，包名对应的是 `org.eclipse.jetty.ee8`，这些在 MemShellParty 中均已支持，因此服务类型选 Jetty
 即可生成 Jetty 内存马。在 SpringWebMVC 项目中也是有可能使用的。
+
+Jetty 5.x 的 `Request` / `Response` 与 Jetty 6 不同，需要单独选择 `Jetty5` 服务类型（无需设置服务版本），仅支持
+Servlet / Filter / Listener 三种挂载类型。
 
 - Spring Boot 1.x/2.x 如果使用的 spring-boot-starter-jetty 1.x/2.x 中 Jetty 版本为 Jetty 9.x。
 - Spring Boot 3.0.x/3.1.x 如果使用的 spring-boot-starter-jetty 3.0.x/3.1.x 中 Jetty 版本为 Jetty 11.x。
-- Spring Boot 3.2.x+ 如果使用的 spring-boot-starter-jetty 3.2.x 中 Tomcat 版本为 Jetty 12.x ee10。
+- Spring Boot 3.2.x+ 如果使用的 spring-boot-starter-jetty 3.2.x 中 Jetty 版本为 Jetty 12.x ee10。
 
 <div className="jetty-version-table">
 <figure>
 
-| Version                 | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | Handler | JakartaHandler | Customizer | AgentHandler |
-| ----------------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :-----: | :------------: | :--------: | :----------: |
-| Jetty 6.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |
-| Jetty 7.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |
-| Jetty 8.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |
-| Jetty 9.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |
-| Jetty 10.x              |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |
-| Jetty 11.x              |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |     ✔️     |      ✔️      |
-| Jetty 12.x ee8          |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |
-| Jetty 12.x ee9~ee11     |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |            |      ✔️      |
-| Spring Boot 1.x/2.x     |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |
-| Spring Boot 3.0.x/3.1.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |
-| Spring Boot 3.2.x+      |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |            |      ✔️      |
+| Version                 | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | Handler | JakartaHandler | Customizer | AgentHandler | WebSocket | JakartaWebSocket | RawWebSocket | JakartaRawWebSocket |
+| ----------------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :-----: | :------------: | :--------: | :----------: | :-------: | :--------------: | :----------: | :-----------------: |
+| Jetty 5.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |         |                |            |              |           |                  |              |                     |
+| Jetty 6.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |           |                  |      ✔️      |                     |
+| Jetty 7.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |           |                  |      ✔️      |                     |
+| Jetty 8.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |           |                  |      ✔️      |                     |
+| Jetty 9.x               |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |    ✔️     |                  |      ✔️      |                     |
+| Jetty 10.x              |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |    ✔️     |                  |      ✔️      |                     |
+| Jetty 11.x              |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |     ✔️     |      ✔️      |           |        ✔️        |              |         ✔️          |
+| Jetty 12.x ee8          |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |            |      ✔️      |    ✔️     |                  |      ✔️      |                     |
+| Jetty 12.x ee9~ee11     |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |            |      ✔️      |           |        ✔️        |              |         ✔️          |
+| Spring Boot 1.x/2.x     |   ✔️    |                |   ✔️   |               |    ✔️    |                 |   ✔️    |                |     ✔️     |      ✔️      |    ✔️     |                  |      ✔️      |                     |
+| Spring Boot 3.0.x/3.1.x |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |     ✔️     |      ✔️      |           |        ✔️        |              |         ✔️          |
+| Spring Boot 3.2.x+      |         |       ✔️       |        |      ✔️       |          |       ✔️        |         |       ✔️       |            |      ✔️      |           |        ✔️        |              |         ✔️          |
 
 <figcaption align="center">表 2：Jetty 各版本内存马挂载类型参考表</figcaption>
 </figure>
 </div>
+
+WebSocket 通过 Jetty 自带的 JSR-356 `ServerContainer` 注册 Endpoint，Jetty 9.1+ 可用（已验证 9.2 ~ 12）。
+Jetty 12 默认不加载 WebSocket 模块，需要启动时启用对应的 `eeN-websocket-javax` / `eeN-websocket-jakarta`
+模块；Spring Boot 内嵌 Jetty 需要 classpath 中存在 `websocket-javax-server` / `websocket-jakarta-server`，
+没有 WebSocket 实现时选择 RawWebSocket。
 
 <style>{`
   .jetty-version-table table th:first-child,
@@ -103,14 +116,16 @@ JBoss 分为 JBossAS 和 JBossEAP，JBossAS 全版本和 JBossEAP6 使用的 Cat
 因此 JBossAS 4~7 以及 JBossEAP6 服务类型选择 JBoss 进行内存马的生成，而 JBossEAP7/JBossEAP8 需要选择
 [Undertow](#undertow) 进行内存马的生成。
 
+JBossWeb 基于 Tomcat，RawWebSocket 与 Tomcat 共用同一份 helper；JBoss 4~7.1、EAP6 的默认 BIO 连接器可直接使用。
+
 <div className="jboss-version-table">
 <figure>
 
-| Version            | Filter | Listener | Valve | ProxyValve | AgentFilterChain | AgentContextValve |
-| ------------------ | :----: | :------: | :---: | :--------: | :--------------: | :---------------: |
-| JBoss 4.x          |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |
-| JBoss AS 5.x ~ 7.x |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |
-| JBoss EAP 6.x      |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |
+| Version            | Filter | Listener | Valve | ProxyValve | AgentFilterChain | AgentContextValve | RawWebSocket |
+| ------------------ | :----: | :------: | :---: | :--------: | :--------------: | :---------------: | :----------: |
+| JBoss 4.x          |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |      ✔️      |
+| JBoss AS 5.x ~ 7.x |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |      ✔️      |
+| JBoss EAP 6.x      |   ✔️   |    ✔️    |  ✔️   |     ✔️     |        ✔️        |        ✔️         |      ✔️      |
 
 <figcaption align="center">表 3：JBoss 各版本内存马挂载类型参考表</figcaption>
 </figure>
@@ -138,18 +153,22 @@ Undertow 是 JBoss 社区开发的高性能 Java Web 服务器，Wildfly 以及 
 <div className="undertow-version-table">
 <figure>
 
-| Version              | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | AgentServletHandler |
-| -------------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :-----------------: |
-| Undertow 1.x ~ 2.2.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |         ✔️          |
-| Undertow 2.3.x+      |         |       ✔️       |        |      ✔️       |          |       ✔️        |         ✔️          |
-| JBoss EAP 7.x        |   ✔️    |                |   ✔️   |               |    ✔️    |                 |         ✔️          |
-| JBoss EAP 8.x        |         |       ✔️       |        |      ✔️       |          |       ✔️        |         ✔️          |
-| WildFly 9.x ~ 26.x   |   ✔️    |                |   ✔️   |               |    ✔️    |                 |         ✔️          |
-| WildFly 27.x+        |         |       ✔️       |        |      ✔️       |          |       ✔️        |         ✔️          |
+| Version              | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | WebSocket | JakartaWebSocket | AgentServletHandler | RawWebSocket | JakartaRawWebSocket |
+| -------------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :-------: | :--------------: | :-----------------: | :----------: | :-----------------: |
+| Undertow 1.x ~ 2.2.x |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ✔️     |                  |         ✔️          |      ✔️      |                     |
+| Undertow 2.3.x+      |         |       ✔️       |        |      ✔️       |          |       ✔️        |           |        ✔️        |         ✔️          |              |         ✔️          |
+| JBoss EAP 7.x        |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ✔️     |                  |         ✔️          |      ✔️      |                     |
+| JBoss EAP 8.x        |         |       ✔️       |        |      ✔️       |          |       ✔️        |           |        ✔️        |         ✔️          |              |         ✔️          |
+| WildFly 9.x ~ 26.x   |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ✔️     |                  |         ✔️          |      ✔️      |                     |
+| WildFly 27.x+        |         |       ✔️       |        |      ✔️       |          |       ✔️        |           |        ✔️        |         ✔️          |              |         ✔️          |
 
 <figcaption align="center">表 4：Undertow 各版本内存马挂载类型参考表</figcaption>
 </figure>
 </div>
+
+WebSocket 通过 Undertow 自带的 JSR-356 `ServerContainer` 注册 Endpoint。独立 Undertow（如 Spring Boot）需要
+classpath 中存在 `undertow-websockets-jsr`（`spring-boot-starter-undertow` 默认包含），WildFly/JBoss EAP 自带；
+没有该模块时请选择 RawWebSocket。
 
 <style>{`
   .undertow-version-table table th:first-child,
@@ -165,17 +184,25 @@ Undertow 是 JBoss 社区开发的高性能 Java Web 服务器，Wildfly 以及 
 GlassFish 使用的是 Catalina 提供的 Servlets 实现，但是使用了 OSGI 类加载模式，因此类限制较为严重，Apusic V10 和 Primeton V6.5 基于 GlassFish 进行二开，在 MemShellParty 中，服务类型选择
 GlassFish 进行内存马的生成。
 
+GlassFish/Payara 的 HTTP 连接器是 Grizzly。RawWebSocket 使用 Grizzly 专属 helper，按连接器版本接管底层
+SocketChannel 并自行完成握手与帧协议，不依赖容器的 WebSocket 实现；GlassFish 3 ~ 8、Payara 5 ~ 7
+的 Grizzly 1.x/2.x 均可直接使用。
+
+WebSocket 走 Tyrus 的 JSR-356 `ServerContainer`：注入器从 ServletContext 取出容器后注册 Endpoint。
+GlassFish 4+ / Payara 5+ 自带 Tyrus，可直接使用；GlassFish 3.x 没有 JSR-356 实现，只能选择 RawWebSocket。
+
 <div className="glassfish-version-table">
 <figure>
 
-| Version             | Filter | JakartaFilter | Listener | JakartaListener | Valve | JakartaValve | AgentFilterChain | AgentContextValve |
-| ------------------- | :----: | :-----------: | :------: | :-------------: | :---: | :----------: | :--------------: | :---------------: |
-| GlassFish 4.x ~ 5.x |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |
-| GlassFish 6.x+      |        |      ✔️       |          |       ✔️        |       |      ✔️      |        ✔️        |        ✔️         |
-| Payara 5.x+         |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |
-| Payara 6.x+         |        |      ✔️       |          |       ✔️        |       |      ✔️      |        ✔️        |        ✔️         |
-| Apusic V10          |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |
-| Primeton V6.5       |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |
+| Version             | Filter | JakartaFilter | Listener | JakartaListener | Valve | JakartaValve | AgentFilterChain | AgentContextValve | WebSocket | JakartaWebSocket | RawWebSocket | JakartaRawWebSocket |
+| ------------------- | :----: | :-----------: | :------: | :-------------: | :---: | :----------: | :--------------: | :---------------: | :-------: | :--------------: | :----------: | :-----------------: |
+| GlassFish 3.x       |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |           |                  |      ✔️      |                     |
+| GlassFish 4.x ~ 5.x |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |    ✔️     |                  |      ✔️      |                     |
+| GlassFish 6.x+      |        |      ✔️       |          |       ✔️        |       |      ✔️      |        ✔️        |        ✔️         |           |        ✔️        |              |         ✔️          |
+| Payara 5.x+         |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |    ✔️     |                  |      ✔️      |                     |
+| Payara 6.x+         |        |      ✔️       |          |       ✔️        |       |      ✔️      |        ✔️        |        ✔️         |           |        ✔️        |              |         ✔️          |
+| Apusic V10          |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |           |                  |      ✔️      |                     |
+| Primeton V6.5       |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |           |                  |      ✔️      |                     |
 
 <figcaption align="center">表 5：GlassFish 各版本内存马挂载类型参考表</figcaption>
 </figure>
@@ -198,17 +225,23 @@ GlassFish 进行内存马的生成。
 
 > 官网：https://caucho.com/products/resin/download
 
-Resin 使用的包名为 `com.caucho.`，泛微 OA 使用的就是 Resin，服务类型选择 Resin 进行内存马的生成。
+Resin 使用的包名为 `com.caucho.`，泛微 OA 使用的就是 Resin。Resin 3.x / 4.x 服务类型选择 Resin 进行内存马的生成；
+Resin 2.x 使用独立的 `Resin2` 服务类型（无需设置服务版本），只提供 Servlet / Filter 两种挂载类型。
 
 <figure>
 
-| Version   | Filter | Listener | AgentFilterChain |
-| --------- | :----: | :------: | :--------------: |
-| Resin 3.x |   ✔️   |    ✔️    |        ✔️        |
-| Resin 4.x |   ✔️   |    ✔️    |        ✔️        |
+| Version   | Servlet | Filter | Listener | AgentFilterChain | RawWebSocket |
+| --------- | :-----: | :----: | :------: | :--------------: | :----------: |
+| Resin 2.x |   ✔️    |   ✔️   |          |                  |              |
+| Resin 3.x |   ✔️    |   ✔️   |    ✔️    |        ✔️        |      ✔️      |
+| Resin 4.x |   ✔️    |   ✔️   |    ✔️    |        ✔️        |      ✔️      |
 
 <figcaption align="center">表 6：Resin 各版本内存马挂载类型参考表</figcaption>
 </figure>
+
+Resin 3.x 与 4.x 均通过 RawWebSocket 挂载：helper 在连接器层接管 socket（Resin 4 走
+`startDuplex`，Resin 3 走 `upgradeProtocol`），不依赖容器的 WebSocket API，也不要求
+Servlet 3.1。
 
 ## WebLogic
 
@@ -216,16 +249,30 @@ Resin 使用的包名为 `com.caucho.`，泛微 OA 使用的就是 Resin，服�
 
 WebLogic 使用的包名为 `weblogic.`，服务类型选择 WebLogic 进行内存马的生成。
 
+<div className="weblogic-version-table">
 <figure>
 
-| Version         | Filter | Listener | AgentServletContext |
-| --------------- | :----: | :------: | :-----------------: |
-| WebLogic 10.3.6 |   ✔️   |    ✔️    |         ✔️          |
-| WebLogic 12.x   |   ✔️   |    ✔️    |         ✔️          |
-| WebLogic 14.x   |   ✔️   |    ✔️    |         ✔️          |
+| Version         | Servlet | JakartaServlet | Filter | JakartaFilter | Listener | JakartaListener | WebSocket | JakartaWebSocket | RawWebSocket | JakartaRawWebSocket | AgentServletContext |
+| --------------- | :-----: | :------------: | :----: | :-----------: | :------: | :-------------: | :-------: | :--------------: | :----------: | :-----------------: | :-----------------: |
+| WebLogic 10.3.6 |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ❌     |                  |      ✔️      |                     |         ✔️          |
+| WebLogic 12.x   |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ✔️     |                  |      ✔️      |                     |         ✔️          |
+| WebLogic 14.x   |   ✔️    |                |   ✔️   |               |    ✔️    |                 |    ✔️     |                  |      ✔️      |                     |         ✔️          |
+| WebLogic 15.x   |         |       ✔️       |        |      ✔️       |          |       ✔️        |           |        ✔️        |              |         ✔️          |         ✔️          |
 
 <figcaption align="center">表 7：WebLogic 各版本内存马挂载类型参考表</figcaption>
 </figure>
+</div>
+
+<style>{`
+  .weblogic-version-table table th:first-child,
+  .weblogic-version-table table td:first-child {
+    min-width: 150px;
+  }
+`}</style>
+
+WebLogic 10.3.6 没有可用的 JSR-356 WebSocket 实现，WebSocket 挂载类型不可用，但可以选择 RawWebSocket；12.2.1+
+起通过 JSR-356 `ServerContainer` 注册 `Endpoint`。WebSocket / RawWebSocket 马按所选类型使用 javax（12.x/14.x）
+或 jakarta（15.x）命名空间，Servlet / Filter / Listener 同理。
 
 ## WebSphere
 
@@ -236,14 +283,19 @@ WebSphere 是 IBM 研发的商用 Servlets 容器，开源版本为 Websphere li
 
 <figure>
 
-| Version       | Filter | Listener |           AgentFilterManager           |
-| ------------- | :----: | :------: | :------------------------------------: |
-| WebSphere 7.x |   ✔️   |    ✔️    | ✔️（需要开启 debug 模式才允许 attach） |
-| WebSphere 8.x |   ✔️   |    ✔️    |                   ✔️                   |
-| WebSphere 9.x |   ✔️   |    ✔️    |                   ✔️                   |
+| Version       | Servlet | Filter | Listener | WebSocket | RawWebSocket |           AgentFilterManager           |
+| ------------- | :-----: | :----: | :------: | :-------: | :----------: | :------------------------------------: |
+| WebSphere 7.x |   ✔️    |   ✔️   |    ✔️    |           |      ✔️      | ✔️（需要开启 debug 模式才允许 attach） |
+| WebSphere 8.x |   ✔️    |   ✔️   |    ✔️    |           |      ✔️      |                   ✔️                   |
+| WebSphere 9.x |   ✔️    |   ✔️   |    ✔️    |    ✔️     |      ✔️      |                   ✔️                   |
+| Open Liberty  |   ✔️    |   ✔️   |    ✔️    |    ✔️     |              |                   ✔️                   |
 
 <figcaption align="center">表 8：WebSphere 各版本内存马挂载类型参考表</figcaption>
 </figure>
+
+WebSphere 9 与 Open Liberty 通过 JSR-356 `ServerContainer` 注册 `Endpoint`；WAS 8.5.5 需要额外安装 WebSocket 1.0 功能（默认安装没有 `com.ibm.ws.wsoc`），未安装时选择 RawWebSocket。
+
+WebSphere 7/8.5 只有 Servlet 3.0，没有 `HttpUpgradeHandler`。RawWebSocket 不经过容器响应缓冲，helper 直接通过连接器的 TCP 读写上下文接管 socket，因此这三个版本都可以使用。
 
 ## BES
 
@@ -253,15 +305,28 @@ BES 宝兰德，其基于 Tomcat 进行二开，在 BES 9.5.1 版本中没有进
 版本之后包名修改为了 `com.bes.enterprise.`。因此 BES 9.5.1 版本，服务类型选择 Tomcat 进行内存马的生成，BES 9.5.2+ 服务类型选择
 BES 进行内存马的生成。
 
+<div className="bes-version-table">
 <figure>
 
-| Version   | Filter | Listener | Valve | AgentFilterChain | AgentContextValve |
-| --------- | :----: | :------: | :---: | :--------------: | :---------------: |
-| BES 9.5.2 |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
-| BES 9.5.5 |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
+| Version   | Filter | JakartaFilter | Listener | JakartaListener | Valve | JakartaValve | AgentFilterChain | AgentContextValve | WebSocket | JakartaWebSocket | RawWebSocket | JakartaRawWebSocket |
+| --------- | :----: | :-----------: | :------: | :-------------: | :---: | :----------: | :--------------: | :---------------: | :-------: | :--------------: | :----------: | :-----------------: |
+| BES 9.5.2 |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |    ✔️     |                  |      ✔️      |                     |
+| BES 9.5.5 |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |    ✔️     |                  |      ✔️      |                     |
+| BES 10.x  |   ✔️   |               |    ✔️    |                 |  ✔️   |              |        ✔️        |        ✔️         |    ✔️     |                  |      ✔️      |                     |
+| BES 11.x  |        |      ✔️       |          |       ✔️        |       |      ✔️      |        ✔️        |        ✔️         |           |        ✔️        |              |         ✔️          |
 
 <figcaption align="center">表 9：BES 各版本内存马挂载类型参考表</figcaption>
 </figure>
+</div>
+
+<style>{`
+  .bes-version-table table th:first-child,
+  .bes-version-table table td:first-child {
+    min-width: 110px;
+  }
+`}</style>
+
+BES 11 为 Jakarta 环境，Filter / Listener / Valve / WebSocket / RawWebSocket 请选择对应的 `Jakarta*` 挂载类型。
 
 ## TongWeb
 
@@ -277,14 +342,18 @@ TongWeb 东方通，其基于 Tomcat 进行二开，并且在最初的 6 版本�
 
 <figure>
 
-| Version     | Filter | Listener | Valve | AgentFilterChain | AgentContextValve |
-| ----------- | :----: | :------: | :---: | :--------------: | :---------------: |
-| TongWeb 6.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
-| TongWeb 7.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
-| TongWeb 8.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
+| Version     | Filter | Listener | Valve | AgentFilterChain | AgentContextValve | WebSocket | RawWebSocket |
+| ----------- | :----: | :------: | :---: | :--------------: | :---------------: | :-------: | :----------: |
+| TongWeb 6.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |    ✔️     |      ✔️      |
+| TongWeb 7.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |    ✔️     |      ✔️      |
+| TongWeb 8.x |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |    ✔️     |      ✔️      |
 
 <figcaption align="center">表 10：TongWeb 各版本内存马挂载类型参考表</figcaption>
 </figure>
+
+TongWeb 7.x 内嵌 Spring Boot（Jakarta）选择 JakartaWebSocket、JakartaRawWebSocket。
+
+TongWeb 7.0.8+ 热部署应用不会自动初始化 WebSocket 容器，WebSocket 注入器会在运行时补齐 `ServerContainer` 与 WsFilter。
 
 ## Apusic
 
@@ -296,20 +365,22 @@ Apusic 进行内存马生成，Apusic10 版本选择 [GlassFish](#glassfish) 进
 
 <figure>
 
-| Version      | Filter | Listener | AgentFilterChain |
-| ------------ | :----: | :------: | :--------------: |
-| Apusic 9.0   |   ✔️   |    ✔️    |        ✔️        |
-| Apusic 9.0.1 |   ✔️   |    ✔️    |        ✔️        |
+| Version      | Servlet | Filter | Listener | AgentFilterChain | WebSocket | RawWebSocket |
+| ------------ | :-----: | :----: | :------: | :--------------: | :-------: | :----------: |
+| Apusic 9.0   |   ✔️    |   ✔️   |    ✔️    |        ✔️        |    ✔️     |      ✔️      |
+| Apusic 9.0.1 |   ✔️    |   ✔️   |    ✔️    |        ✔️        |           |      ✔️      |
 
 <figcaption align="center">表 11：Apusic 各版本内存马挂载类型参考表</figcaption>
 </figure>
+
+WebSocket 通过 Apusic 9.0 自带的 Tyrus 注册 Endpoint；Apusic 9.0.1 没有 Tyrus，只能选择 RawWebSocket。
 
 ## Primeton
 
 > 官网：https://www.primeton.com/products/pas/
 
 普元中间件，Primeton6.5 版本基于 GlassFish
-二开，高版本疑似做了包名修改，但没有环境，因此暂未适配（[#60](https://github.com/ReaJason/MemShellParty/issues/60)）因此当前仅支持
+二开，高版本疑似做了包名修改，但没有环境，因此暂未适配（[#60](https://github.com/MemShellParty/MemShellParty/issues/60)）因此当前仅支持
 Primeton6.5 版本，服务类型选择 [GlassFish](#glassfish) 进行内存马生成。
 
 ## InforSuite
@@ -319,13 +390,15 @@ iasFilterConfigs 因此 Filter 注入单独进行了适配。服务类型选择 
 
 <figure>
 
-| Version       | Filter | Listener | Valve | AgentFilterChain | AgentContextValve |
-| ------------- | :----: | :------: | :---: | :--------------: | :---------------: |
-| InforSuite 9  |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
-| InforSuite 10 |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |
+| Version       | Filter | Listener | Valve | AgentFilterChain | AgentContextValve | WebSocket | RawWebSocket |
+| ------------- | :----: | :------: | :---: | :--------------: | :---------------: | :-------: | :----------: |
+| InforSuite 9  |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |    ✔️     |      ✔️      |
+| InforSuite 10 |   ✔️   |    ✔️    |  ✔️   |        ✔️        |        ✔️         |    ✔️     |      ✔️      |
 
 <figcaption align="center">表 12：InforSuite 各版本内存马挂载类型参考表</figcaption>
 </figure>
+
+InforSuite 9/10 自带 Tyrus（`tyrus-container-servlet.jar`），WebSocket 通过其 `ServerContainer` 注册 Endpoint。
 
 ## SpringWebMVC
 
@@ -342,6 +415,7 @@ SpringWebMVC 进行内存马生成。
 | Spring Boot 1.x/2.x    |     ✔️      |                    |        ✔️         |                          |          ✔️           |
 | SpringWebMVC 6.x       |             |         ✔️         |                   |            ✔️            |          ✔️           |
 | Spring Boot 3.x        |             |         ✔️         |                   |            ✔️            |          ✔️           |
+| Spring Boot 4.x        |             |         ✔️         |                   |            ✔️            |          ✔️           |
 
 <figcaption align="center">表 13：SpringWebMVC 各版本内存马挂载类型参考表</figcaption>
 </figure>
@@ -359,15 +433,24 @@ SpringWebMVC 进行内存马生成。
 Spring Boot 项目中基于 reactor 异步 IO 模型的服务组件，底层使用的 Netty，一般常见于各种 SpringCloud 项目，例如网关。服务类型选择
 SpringWebFlux 进行内存马生成。
 
+支持 `WebFilter`、`HandlerMethod`、`HandlerFunction` 与 `NettyHandler` 四种挂载类型。`NettyHandler` 直接挂在
+Reactor Netty 的 ChannelPipeline 上，不依赖 Spring 的路由；Suo5 仅支持 `WebFilter`。
+
+## Struts2
+
+> 官网：https://struts.apache.org/
+
+Struts2 是基于 XWork 的 MVC 框架，服务类型选择 Struts2 进行内存马生成，挂载类型选择 Action。生成时 URL Pattern
+填写 `/<actionName>`，注入器会借助当前 Struts2 请求线程的 `ActionContext`，从 `RuntimeConfiguration` 向
+`namespaceActionConfigs` 中每个已有 Action 的 namespace 注册该 Action。根 namespace 访问 `/<actionName>`，
+其他 namespace 访问 `<namespace>/<actionName>`。详见 [Struts2 框架内存马](/docs/struts2-shell)。
+
+Action 内存马依赖请求经过 Struts2 的 Dispatcher 过滤器，并需要 classpath 中存在 `struts2-core`
+（`com.opensymphony.xwork2.ActionContext`）。底层 Servlet 容器已有对应内存马时，仍优先选择具体容器。
+
 ## XXL-JOB
 
 > 官网：https://www.xuxueli.com/xxl-job/
 
 XXL-JOB 是一个分布式任务调度平台，由于 executor 出现过反序列化漏洞，并且弱密码情况下可在 admin 前台下发任务，在 executor 执行任意代码，因此在 MemShellParty 中也提供了 XXL-JOB 内存马的生成，服务类型选择 XXL-JOB 进行内存马生成。
 executor 仅支持 Netty Handler 内存马注入。
-
-## Dubbo
-
-> 官网：https://dubbo.apache.org/en/
-
-Dubbo 分为低版本 2.6x Alibaba Dubbo，包名为 `com.alibaba.dubbo.`，后来合并到 Apache 改为了 Apache Dubbo 2.7x 版本和 3.x 版本，包名为 `org.apache.dubbo.`，当前 Dubbo 内存马只针对 Dubbo Provider，对于 Dubbo Consumer 来说直接打对应的内存马即可比如 Spring 框架马。

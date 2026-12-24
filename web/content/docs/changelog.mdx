@@ -8,11 +8,131 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v2.10.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.10.0) - 2026-08-30
+## Unreleased
+
+## [v3.3.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v3.3.1) - 2026-12-11
+
+### Fixed
+
+1. 修复 Undertow 在 WildFly / EAP 请求线程中注入时找不到 `ServletContext` 的问题：优先读取当前请求绑定的 `ServletRequestContext`，并补充 WildFly Host 的 Deployment 上下文查找；保留非请求线程注入支持
+
+### Changed
+
+1. Maven 发布 `memshell-party-server-servlet` 与 `memshell-party-server-all` 3.3.1，分别提供修复实现及更新后的 provider 约束；其余模块继续使用已有版本，不重复发布
+
+**Full Changelog:** [v3.3.0...v3.3.1](https://github.com/MemShellParty/MemShellParty/compare/v3.3.0...v3.3.1)
+
+## [v3.3.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v3.3.0) - 2026-12-11
 
 ### Added
 
-1. (WEB)内存马/探测马支持查看 cfr 反编译源码（Thanks @4ra1n for [4ra1n/cfr-wasm](https://github.com/4ra1n/cfr-wasm)）
+1. ProbeShell 的 Sleep + Server 支持有序 `sleepRules`：一次生成即可为多个候选服务配置不同延迟，首条包含匹配命中后休眠并结束；REST、MCP、Web、Swing 与 Woodpecker 同步支持，旧 `sleepServer + seconds` 请求继续兼容
+2. 官方 Docker 镜像内置最新 [memshell-party-playframework](https://github.com/MemShellParty/memshell-party-playframework)、[memshell-party-dubbo](https://github.com/MemShellParty/memshell-party-dubbo) 与 [memshell-party-blade](https://github.com/MemShellParty/memshell-party-blade) 插件，启动后即可使用对应框架支持
+
+### Fixed
+
+1. 修复 Spring WebMVC 在 Spring 6 / Spring Boot 3 中从异步任务、定时任务等非请求线程注入时找不到应用上下文的问题；Interceptor 与 ControllerHandler 在上下文 ClassLoader 中加载 shell
+2. 修复 Undertow 从非请求线程注入 Servlet、Filter、Listener、WebSocket 与 RawWebSocket 时找不到 `ServletContext` 的问题
+3. 修复仅使用 `tomcat-util` 线程池的应用被误判为 Tomcat；改为从 `CoyoteAdapter` 识别真实 Tomcat 请求，并保留 `catalina.home` 标准安装回退检测
+4. 修复 Sleep 探测马开启静态初始化时可能重复休眠的问题
+5. 修复 `memshell-party-core` 发布 POM 的 ASM 传递依赖冲突，避免 Maven 下游进行 Jakarta 归一化时抛出 `NoSuchMethodError`
+6. (WEB) 修复标签列表出现多余纵向滚动条、Base64 初始渲染不换行，以及 Sleep 规则编辑器的布局与提示展示
+
+### Changed
+
+1. (WEB) 浏览器反编译引擎由 CFR/WASM 替换为 [jsd](https://github.com/jar-analyzer/jsd)，移除约 3.5 MiB 的 WASM 资源；保留本地 Worker 反编译、源码高亮与缓存，桌面端不受影响
+2. Maven 按模块独立基线发布本次变更的 `core`、`gui-sdk`、`server-all`、`server-servlet` 与 `server-spring-webmvc`；其余模块继续使用已有版本，不重复发布
+
+**Full Changelog:** [v3.2.0...v3.3.0](https://github.com/MemShellParty/MemShellParty/compare/v3.2.0...v3.3.0)
+
+## [v3.2.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v3.2.0) - 2026-11-26
+
+### Added
+
+1. `AbstractServer` 新增插件扩展钩子，支持自定义模板类加载器、最低目标 JDK、shell 包名/类名、注入器字节码后处理及工具模板映射覆盖（`getToolMappingOverrides()`）
+2. 新增 `PluginBootstrap.validate(Path)` 只读校验插件目录（SPI 实现、注入器与工具模板、映射覆盖及 packer 元数据）
+3. REST `GET /api/config/servers` 暴露各 server 的最低目标 JDK
+4. 自定义 shelltool 远程选项改为服务端数据源，新增 REST 选项接口与 MCP `list_remote_options`，支持按 `keyPath` 解析对象字段并按通道转发 `PLATFORM` 凭据
+5. boot 服务新增可配置认证模式（`memshell-party.auth.mode`：`OFF` / `ADMIN` / `PLATFORM`），覆盖 UI、REST 与 MCP；`ADMIN` 使用启动随机密码 Basic 认证，`PLATFORM` 支持按 REST/MCP 通道转发凭据至平台校验（兼容自签名 HTTPS）
+
+### Fixed
+
+1. 注入器模板缺少 `getClassName()` / `getBase64String()` 或开启 `staticInitialize` 却缺少无参构造时，改为生成前校验报错
+2. 修复注入器映射中模板类名错误时仍暴露该 shell 类型的问题，`getSupportedShellTypes` 改为按模板字节是否存在过滤
+3. 修复 `ViewController` UI 视图路径校验，白名单限制路径以防止路径穿越与表达式注入
+4. (UI) 修复窄屏下标签页与混淆选项工具栏溢出，优化代码高亮、搜索、反编译面板与文档图片的按需加载
+
+### Changed
+
+1. 目标 JDK 下限改为由各 server 声明（SpringWebFlux、XxlJob 设为 Java 8），生成入口与 Web/桌面端同步生效，不再硬编码
+2. Dubbo 支持拆分至独立仓库 [memshell-party-dubbo](https://github.com/MemShellParty/memshell-party-dubbo)，降低主仓库复杂度
+3. Docker 基础镜像升级至 Temurin `21.0.13+9` 与 Bun `1.4.4`
+
+**Full Changelog:** [v3.1.0...v3.2.0](https://github.com/MemShellParty/MemShellParty/compare/v3.1.0...v3.2.0)
+
+## [v3.1.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v3.1.0) - 2026-11-10
+
+### Added
+
+1. 自定义 shelltool 支持远程下拉选项：`@ConfigField` 字段可再标注 `@RemoteOptions`，界面按远程接口返回的 JSON 提取选项，String 字段绑定选中 ID，`Map<String, Object>` 字段绑定完整对象
+2. 新增 `ShellToolConfig#validate()` 校验钩子：生成入口在参数绑定完成后、创建生成器前调用，插件可抛出 `InvalidInputException` 报告非法输入
+3. 外置插件新增只读元信息列表：启动时解析 `META-INF/memshell-party-plugin.properties`（缺失时回退 MANIFEST 与 jar 文件名），通过 `GET /api/plugins` 暴露，Web 与桌面端「关于」均可查看已加载及加载失败的插件；描述符损坏不影响插件加载
+
+### Fixed
+
+1. 修复 Tomcat 冷 processor 场景下 Command upgrade 回调在 `CoyoteAdapter.service` 之前执行、note 1 中没有 Catalina Request/Response 导致无法取参：按 CoyoteAdapter 的方式补建并回写，兼容 Tomcat 8.5 ~ 11
+2. 修复 Tomcat 5/6/7/8.0 BIO 模式下 RawWebSocket 空闲读取超时导致会话断开
+3. 修复 Apusic / GlassFish RawWebSocket 并发关闭连接时 Selector 未释放造成的文件描述符泄漏
+4. 修复 Docker 构建因 Gradle 发行版下载超时或失败而中断，改为从官方 Gradle 镜像复制对应版本
+
+### Changed
+
+1. Maven 发布重构（不兼容变更）：
+   - 14 个 servlet 容器 provider 合并为 `memshell-party-server-servlet`；
+   - 新增 `memshell-party-bom` 统一管理模块版本，模块改为独立基线发布；
+   - `memshell-party-server-all` / `memshell-party-shelltool-all` 改为 POM-only 聚合 platform，Gradle 用 `platform(...)`、Maven 用 `<type>pom</type>` 引入；
+   - `memshell-party-fileless` 并入 `memshell-party-packer`，运行时包名为 `com.reajason.javaweb.packer.jar.agent.fileless`；
+2. (WEB) 工具下拉默认选中排序后的第一项
+
+**Full Changelog:** [v3.0.0...v3.1.0](https://github.com/MemShellParty/MemShellParty/compare/v3.0.0...v3.1.0)
+
+## [v3.0.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v3.0.0) - 2026-10-31
+
+### Added
+
+1. 新增内存马与探测马字节码混淆，支持混淆范围（内存马 / 注入器 / 辅助类）与 `key=value` 选项（#13 Thanks @4ra1n and https://github.com/jar-analyzer/class-obf）
+2. 新增 RawWebSocket 内存马类型，覆盖 Tomcat / Jetty / GlassFish / WebSphere / WebLogic / Undertow / Apusic / Resin（#25）
+3. 新增无文件 Agent：Linux amd64/arm64（HotSpot、OpenJ9）与 Windows x64，无需落地 Agent JAR 即可获取 `Instrumentation` 并完成注入（#56）
+4. Agent 内存马支持持久化注入（`persist=true`）与复原 `restore=true`；
+5. boot 内置 MCP Server（Streamable HTTP，端点 `/mcp`），提供 `memshell_capabilities`、`generate_memshell`、`generate_probe_shell` 三个工具
+6. (UI) 新增 Java Swing 桌面端：完整发行版内置全部 server 与 shelltool，提供内存马 / 探测马 / CFR 反编译界面；另发布 `memshell-party-gui-sdk`，可只引入生成器与反编译 frame，通过 `GuiExtension` 接入自己的客户端（#84 By @ReaJason）
+7. 新增 Woodpecker 插件（Helper 页签内直接生成内存马 / 探测马）
+8. 新增字节码工具（Web / API）：Base64 / GzipBase64 与 class 互转、改父类与包名前缀、添加 main / 入口方法、随机类名与缩小字节码、模块限制绕过、静态初始化触发（#79）
+9. 探测马新增 ResponseHeader 探测方式；未知中间件可先探测服务类型，Spring WebMVC / Struts2 场景会拼接容器类型（#161 Thanks @ViCrack）
+10. 新增内置 GodzillaSession 工具（每个会话独立注入并随会话释放）；哥斯拉 4.15 内置 WebSocket 通道可与 GzWebsocket 插件共用同一内存马（#159 Thanks @R4be1）
+11. (WEB) 新增浏览器本地生成历史：IndexedDB 存储、默认隐身、可恢复表单与结果，未使用记录 24 小时后或超过 50 条时淘汰（Thanks @xcxmiku）
+12. 支持外置 SPI 插件：将实现 `ServerProvider` / `ShellToolProvider` / `Packer` 的 jar 放入启动目录同级的 `plugins/`，REST、MCP 与桌面端均可使用
+
+### Fixed
+
+1. 修复 Groovy `$$` 与 H2 JS 类名解析失败（Thanks @su18）
+2. 修复探测马定位回显点失败时内嵌字节码未执行，改为在 writer 构造时先执行注入（#123 Thanks @DongHuangT1）
+
+### Changed
+
+1. 模块与 API 重构（不兼容变更）：`generator` 拆分为 `memshell-party-api` 与 `memshell-party-core`，server 与 shelltool 拆分为独立模块并提供 `memshell-party-server-all` / `memshell-party-shelltool-all` 聚合模块；Maven 坐标由 `io.github.reajason:generator` 迁移到 `io.github.reajason:memshell-party-*`（#160）
+2. Packer / SPI 契约移入 `memshell-party-api`，内置打包方式通过 ServiceLoader 按可选插件加载，可选依赖缺失时自动跳过；`Packers` 提供名称常量
+3. 移除 Suo5 v1，原 Suo5v2 更名为 Suo5（模块、工具名与客户端同步）
+4. 随机类名改为词表采样：包名与类名同属一个语义域，并按挂载类型追加 `Filter` / `Valve` / `Handler` 等后缀（#129 Thanks @ctfer888 and @ViCrack）
+5. Java 源码统一按 UTF-8 编译；文档、依赖与 CI 更新
+
+**Full Changelog:** [v2.10.0...v3.0.0](https://github.com/MemShellParty/MemShellParty/compare/v2.10.0...v3.0.0)
+
+## [v2.10.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.10.0) - 2026-08-30
+
+### Added
+
+1. (WEB) 内存马/探测马支持查看 cfr 反编译源码（Thanks @4ra1n for [4ra1n/cfr-wasm](https://github.com/4ra1n/cfr-wasm)）
 2. 新增 FreeMarker SpEL/SpELJDK17 打包方式（Thanks @xcxmiku）
 3. 新增 XSLT 打包方式
 
@@ -29,9 +149,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. 更新 fumadocs 版本和使用模式
 2. 依赖更新
 
-**Full Changelog:** [v2.9.0...v2.10.0](https://github.com/ReaJason/MemShellParty/compare/v2.9.0...v2.10.0)
+**Full Changelog:** [v2.9.0...v2.10.0](https://github.com/MemShellParty/MemShellParty/compare/v2.9.0...v2.10.0)
 
-## [v2.9.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.9.0) - 2026-08-03
+## [v2.9.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.9.0) - 2026-08-03
 
 ### Added
 
@@ -45,13 +165,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. 优化 Suo5V2 通信（#152 By @zema1）
 2. 依赖更新
 
-**Full Changelog:** [v2.8.0...v2.9.0](https://github.com/ReaJason/MemShellParty/compare/v2.8.0...v2.9.0)
+**Full Changelog:** [v2.8.0...v2.9.0](https://github.com/MemShellParty/MemShellParty/compare/v2.8.0...v2.9.0)
 
-## [v2.8.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.8.0) - 2026-06-13
+## [v2.8.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.8.0) - 2026-06-13
 
 ### Added
 
-1. 新增对 [Winstone-Jetty](https://github.com/jenkinsci/winstone)（Jenkins 2.491.1）和 [Geronimo-Jetty](https://github.com/apache/geronim)（Jetty 7.1） 上下文采集注入（Thanks @su18）
+1. 新增对 [Winstone-Jetty](https://github.com/jenkinsci/winstone)（Jenkins 2.491.1）和 [Geronimo-Jetty](https://github.com/apache/geronimo)（Jetty 7.1） 上下文采集注入（Thanks @su18）
 2. 新增 Godzilla DubboService 内存马注入，默认使用 XOR_Base64（仅支持特战版，Thanks @ReaJason）
 3. (UI)支持选取具体的打包方式
 4. (UI)当选择 SpringGzipJDK17 的打包方式时自动将注入器类名为 org.springframework.expression. 开头的随机生成类名
@@ -65,17 +185,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. boot 使用 SpringBoot 4.1.0 版本 + Dockerfile 中默认 jre21
 2. 依赖更新
 
-**Full Changelog:** [v2.7.2...v2.8.0](https://github.com/ReaJason/MemShellParty/compare/v2.7.2...v2.8.0)
+**Full Changelog:** [v2.7.2...v2.8.0](https://github.com/MemShellParty/MemShellParty/compare/v2.7.2...v2.8.0)
 
-## [v2.7.2](https://github.com/ReaJason/MemShellParty/releases/tag/v2.7.2) - 2026-05-24
+## [v2.7.2](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.7.2) - 2026-05-24
 
 ### Fixed
 
 1. 修复 Web 回显马生成界面，调试模式、绕过模块限制等开关不可用（Thanks @xcxmiku）
 
-**Full Changelog:** [v2.7.1...v2.7.2](https://github.com/ReaJason/MemShellParty/compare/v2.7.1...v2.7.2)
+**Full Changelog:** [v2.7.1...v2.7.2](https://github.com/MemShellParty/MemShellParty/compare/v2.7.1...v2.7.2)
 
-## [v2.7.1](https://github.com/ReaJason/MemShellParty/releases/tag/v2.7.1) - 2026-05-24
+## [v2.7.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.7.1) - 2026-05-24
 
 ### Fixed
 
@@ -87,9 +207,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 1. 依赖更新、文档更新
 
-**Full Changelog:** [v2.7.0...v2.7.1](https://github.com/ReaJason/MemShellParty/compare/v2.7.0...v2.7.1)
+**Full Changelog:** [v2.7.0...v2.7.1](https://github.com/MemShellParty/MemShellParty/compare/v2.7.0...v2.7.1)
 
-## [v2.7.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.7.0) - 2026-04-26
+## [v2.7.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.7.0) - 2026-04-26
 
 ### Added
 
@@ -111,9 +231,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. 添加 tomcat-embed-core 依赖，Spring Boot 4 应用依赖时能直接使用 Tomcat 容器进行部署（Spring Boot 4 不再支持 Undertow）
 2. 前端依赖更新，将格式化工具 biomejs 改为 oxc
 
-**Full Changelog:** [v2.6.1...v2.7.0](https://github.com/ReaJason/MemShellParty/compare/v2.6.1...v2.7.0)
+**Full Changelog:** [v2.6.1...v2.7.0](https://github.com/MemShellParty/MemShellParty/compare/v2.6.1...v2.7.0)
 
-## [v2.6.1](https://github.com/ReaJason/MemShellParty/releases/tag/v2.6.1) - 2026-03-30
+## [v2.6.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.6.1) - 2026-03-30
 
 ### Fixed
 
@@ -125,9 +245,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. 依赖更新
 2. web docs 更新，支持复制 markdown 以及点击跳转 GitHub 等界面
 
-**Full Changelog:** [v2.6.0...v2.6.1](https://github.com/ReaJason/MemShellParty/compare/v2.6.0...v2.6.1)
+**Full Changelog:** [v2.6.0...v2.6.1](https://github.com/MemShellParty/MemShellParty/compare/v2.6.0...v2.6.1)
 
-## [v2.6.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.6.0) - 2026-02-08
+## [v2.6.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.6.0) - 2026-02-08
 
 ### Added
 
@@ -146,9 +266,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. Suo5V2 抽取 Loader 进行 Suo5V2 的核心代码加载，增加可维护性（#136）
 2. 依赖更新
 
-**Full Changelog:** [v2.5.0...v2.6.0](https://github.com/ReaJason/MemShellParty/compare/v2.5.0...v2.6.0)
+**Full Changelog:** [v2.5.0...v2.6.0](https://github.com/MemShellParty/MemShellParty/compare/v2.5.0...v2.6.0)
 
-## [v2.5.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.5.0) - 2026-01-19
+## [v2.5.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.5.0) - 2026-01-19
 
 ### Added
 
@@ -171,9 +291,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 5. 重命名仓库中 asserts -> assets
 6. 依赖更新
 
-**Full Changelog:** [v2.4.2...v2.5.0](https://github.com/ReaJason/MemShellParty/compare/v2.4.2...v2.5.0)
+**Full Changelog:** [v2.4.2...v2.5.0](https://github.com/MemShellParty/MemShellParty/compare/v2.4.2...v2.5.0)
 
-## [v2.4.2](https://github.com/ReaJason/MemShellParty/releases/tag/v2.4.2) - 2026-01-12
+## [v2.4.2](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.4.2) - 2026-01-12
 
 ### Added
 
@@ -197,9 +317,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 2. 简化 WebLogic context 获取代码，改为从 JMX 中获取
 3. 依赖更新
 
-**Full Changelog:** [v2.4.1...v2.4.2](https://github.com/ReaJason/MemShellParty/compare/v2.4.1...v2.4.2)
+**Full Changelog:** [v2.4.1...v2.4.2](https://github.com/MemShellParty/MemShellParty/compare/v2.4.1...v2.4.2)
 
-## [v2.4.1](https://github.com/ReaJason/MemShellParty/releases/tag/v2.4.1) - 2025-12-16
+## [v2.4.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.4.1) - 2025-12-16
 
 ### Fixed
 
@@ -215,22 +335,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 3. UI 迁移 radix-ui 至 base-ui
 4. 文档更新、依赖更新
 
-**Full Changelog:** [v2.4.0...v2.4.1](https://github.com/ReaJason/MemShellParty/compare/v2.4.0...v2.4.1)
+**Full Changelog:** [v2.4.0...v2.4.1](https://github.com/MemShellParty/MemShellParty/compare/v2.4.0...v2.4.1)
 
-## [v2.4.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.4.0) - 2025-12-10
+## [v2.4.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.4.0) - 2025-12-10
 
 ### Added
 
-1. 支持 Suo5 V2 版本内存马生成（[#118](https://github.com/ReaJason/MemShellParty/issues/118) By @ReaJason Thanks @zema1）
+1. 支持 Suo5 V2 版本内存马生成（[#118](https://github.com/MemShellParty/MemShellParty/issues/118) By @ReaJason Thanks @zema1）
 2. 支持 Struts2 Action 内存马与回显马生成
 
 ### Changed
 
 1. ui 探测马生成去除 jar 相关打包方式
 
-**Full Changelog:** [v2.3.0...v2.4.0](https://github.com/ReaJason/MemShellParty/compare/v2.3.0...v2.4.0)
+**Full Changelog:** [v2.3.0...v2.4.0](https://github.com/MemShellParty/MemShellParty/compare/v2.3.0...v2.4.0)
 
-## [v2.3.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.3.0) - 2025-12-08
+## [v2.3.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.3.0) - 2025-12-08
 
 ### Added
 
@@ -238,12 +358,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 2. 支持 Jetty ee8~ee11 的回显马（无法从 post urlencoded 中获取 parameter，请从 url queryParam 或 header 传入参数）
 3. **内存马生成支持回显模式对接回显马**
 4. 支持 Tomcat Upgrade 内存马注入（仅 Tomcat8+ 可用）
-5. 支持添加 lambda 类名后缀开关（[#97](https://github.com/ReaJason/MemShellParty/issues/97)）
-6. 命令执行内存马与回显马支持自定义命令模板（[#115](https://github.com/ReaJason/MemShellParty/issues/115) Thanks [@ViCrack](https://github.com/ViCrack)）
+5. 支持添加 lambda 类名后缀开关（[#97](https://github.com/MemShellParty/MemShellParty/issues/97)）
+6. 命令执行内存马与回显马支持自定义命令模板（[#115](https://github.com/MemShellParty/MemShellParty/issues/115) Thanks [@ViCrack](https://github.com/ViCrack)）
 7. 添加 ScriptEngine 绕过 Java 模块限制生成以及支持 H2URLPacker(方便生成 metabase 漏洞测试 payload)
 8. web 模块添加 [fumadocs](https://fumadocs.dev/) 框架，支持文档编写
 9. 回显马运行字节码时支持 base64 和 gzipBase64 字节码传入
-10. 支持 GroovyTransformJar 打包方式（fastjson 漏洞注入 [#112](https://github.com/ReaJason/MemShellParty/issues/112) Thanks [@DongHuangT1](https://github.com/DongHuangT1)）
+10. 支持 GroovyTransformJar 打包方式（fastjson 漏洞注入 [#112](https://github.com/MemShellParty/MemShellParty/issues/112) Thanks [@DongHuangT1](https://github.com/DongHuangT1)）
 11. 回显马参数名称支持默认随机生成
 
 ### Changed
@@ -252,9 +372,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 2. 注入器和回显马添加 ok 标识仅运行一次，降低代码运行时间
 3. boot 接口添加 /api 前缀，web 添加 /ui 前缀
 
-**Full Changelog:** [v2.2.0...v2.3.0](https://github.com/ReaJason/MemShellParty/compare/v2.2.0...v2.3.0)
+**Full Changelog:** [v2.2.0...v2.3.0](https://github.com/MemShellParty/MemShellParty/compare/v2.2.0...v2.3.0)
 
-## [v2.2.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.2.0) - 2025-11-20
+## [v2.2.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.2.0) - 2025-11-20
 
 ### Added
 
@@ -281,9 +401,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 2. 调整靶场构建使用的 openjdk 改为 eclipse-temurin
 3. 依赖更新
 
-**Full Changelog:** [v2.1.0...v2.2.0](https://github.com/ReaJason/MemShellParty/compare/v2.1.0...v2.2.0)
+**Full Changelog:** [v2.1.0...v2.2.0](https://github.com/MemShellParty/MemShellParty/compare/v2.1.0...v2.2.0)
 
-## [v2.1.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.1.0) - 2025-08-12
+## [v2.1.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.1.0) - 2025-08-12
 
 ### Added
 
@@ -308,7 +428,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 1. 修复非调试模式下，构造方法中的 e.printStackTrace() 并没有被移除
 2. 修复使用 Dockerfile 进行自定义构建时，自定义路由无法正常工作
 3. 修复探测内存马中 Sleep 和 DNSLog 自定义类名失效（#89 Thanks @yinsel）
-4. 修复自定义内存马中，不会自动调用 listener 添加 getResponseFromRequest 实现代码和 valve 修改包名的逻辑（使用自定义内存马请参考：[如何使用自定义内存马功能](/docs/WriteCustomShell.md) 进行实现，否则会出现不可用的问题）
+4. 修复自定义内存马中，不会自动调用 listener 添加 getResponseFromRequest 实现代码和 valve 修改包名的逻辑（使用自定义内存马请参考：[实现自定义内存马](/docs/custom-memshell) 进行实现，否则会出现不可用的问题）
 5. 修复使用 SDK 时，Agent Packer 在 jar-with-dependencies(fatjar) 中会出现打包整个 jar 的问题
 6. 修复 Tomcat Listener 注入会使之前所有 Listener 失效（#93）
 
@@ -323,12 +443,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 7. 优化 Agent Attacher JDK11 异常处理
 8. 依赖更新
 
-**Full Changelog:** [v2.0.0...v2.1.0](https://github.com/ReaJason/MemShellParty/compare/v2.0.0...v2.1.0)
+**Full Changelog:** [v2.0.0...v2.1.0](https://github.com/MemShellParty/MemShellParty/compare/v2.0.0...v2.1.0)
 
-## [v2.0.0](https://github.com/ReaJason/MemShellParty/releases/tag/v2.0.0) - 2025-08-13
+## [v2.0.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v2.0.0) - 2025-08-13
 
 > [!WARNING]  
-> 为了区分内存马和探测马，部分类名和接口做了调整，如果使用了 SDK，需要参考：[examples/memshell-party-maven-example](https://github.com/ReaJason/MemShellParty/tree/master/examples/memshell-party-maven-example) 进行调整。
+> 为了区分内存马和探测马，部分类名和接口做了调整，如果使用了 SDK，需要参考：[memshell-party-examples](https://github.com/MemShellParty/MemShellParty/tree/master/memshell-party-examples) 进行调整。
 
 ### Added
 
@@ -357,9 +477,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 升级 gradle-maven-publish-plugin 插件版本，简化打包指令
 - 统一生成内存马类过程中抛出异常为 GenerationException，并单独设置 GlobalExceptionHandler
 
-**Full Changelog:** [v1.10.0...v2.0.0](https://github.com/ReaJason/MemShellParty/compare/v1.10.0...v2.0.0)
+**Full Changelog:** [v1.10.0...v2.0.0](https://github.com/MemShellParty/MemShellParty/compare/v1.10.0...v2.0.0)
 
-## [v1.10.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.10.0) - 2025-06-07
+## [v1.10.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.10.0) - 2025-06-07
 
 ### Added
 
@@ -384,9 +504,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 参考 [General Gradle Best Practices](https://docs.gradle.org/current/userguide/best_practices_general.html)，将构建脚本改为
   Kotlin DSL
 
-**Full Changelog:** [v1.9.0...v1.10.0](https://github.com/ReaJason/MemShellParty/compare/v1.9.0...v1.10.0)
+**Full Changelog:** [v1.9.0...v1.10.0](https://github.com/MemShellParty/MemShellParty/compare/v1.9.0...v1.10.0)
 
-## [v1.9.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.9.0) - 2025-05-28
+## [v1.9.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.9.0) - 2025-05-28
 
 ### Added
 
@@ -412,9 +532,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - yup 替代 zod 减少打包体积，并将自定义表单验证融合到 react-hook-form 中优化 UX
 - 重构 Shell Generator 代码
 
-**Full Changelog:** [v1.8.0...v1.9.0](https://github.com/ReaJason/MemShellParty/compare/v1.8.0...v1.9.0)
+**Full Changelog:** [v1.8.0...v1.9.0](https://github.com/MemShellParty/MemShellParty/compare/v1.8.0...v1.9.0)
 
-## [v1.8.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.8.0) - 2025-05-14
+## [v1.8.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.8.0) - 2025-05-14
 
 ### Added
 
@@ -434,9 +554,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 获取所有线程代码改为 `Thread.getAllStackTraces().keySet()`，高版本 JDK 不再需要 bypass module
 - 优化 boot 在启动时即触发 Server 的内存马生成注册，加速第一次请求访问
 
-**Full Changelog:** [v1.7.0...v1.8.0](https://github.com/ReaJason/MemShellParty/compare/v1.7.0...v1.8.0)
+**Full Changelog:** [v1.7.0...v1.8.0](https://github.com/MemShellParty/MemShellParty/compare/v1.7.0...v1.8.0)
 
-## [v1.7.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.7.0) - 2025-04-06
+## [v1.7.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.7.0) - 2025-04-06
 
 ### Added
 
@@ -452,9 +572,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 移除 commons-codec 降低 boot 打包体积
 - 升级 shadcn/ui 所有 component 代码
 
-**Full Changelog:** [v1.6.0...v1.7.0](https://github.com/ReaJason/MemShellParty/compare/v1.6.0...v1.7.0)
+**Full Changelog:** [v1.6.0...v1.7.0](https://github.com/MemShellParty/MemShellParty/compare/v1.6.0...v1.7.0)
 
-## [v1.6.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.6.0) - 2025-03-30
+## [v1.6.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.6.0) - 2025-03-30
 
 > 做代码生成以及代码混淆真是一件需要耐心的事情
 
@@ -470,9 +590,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 简化 Jetty 获取 Context 代码
 - 优化 Dockerfile 减小镜像体积
 
-**Full Changelog:** [v1.5.0...v1.6.0](https://github.com/ReaJason/MemShellParty/compare/v1.5.0...v1.6.0)
+**Full Changelog:** [v1.5.0...v1.6.0](https://github.com/MemShellParty/MemShellParty/compare/v1.5.0...v1.6.0)
 
-## [v1.5.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.5.0) - 2025-03-01
+## [v1.5.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.5.0) - 2025-03-01
 
 ### Added
 
@@ -484,9 +604,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 简化 Valve 内存马代码
 - 升级 Gradle 8.13
 
-**Full Changelog:** [v1.4.0...v1.5.0](https://github.com/ReaJason/MemShellParty/compare/v1.4.0...v1.5.0)
+**Full Changelog:** [v1.4.0...v1.5.0](https://github.com/MemShellParty/MemShellParty/compare/v1.4.0...v1.5.0)
 
-## [v1.4.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.4.0) - 2025-02-26
+## [v1.4.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.4.0) - 2025-02-26
 
 ### Added
 
@@ -501,9 +621,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 优化跨平台开发体验，将 bash 脚本改为 js 脚本
 
-**Full Changelog:** [v1.3.2...v1.4.0](https://github.com/ReaJason/MemShellParty/compare/v1.3.2...v1.4.0)
+**Full Changelog:** [v1.3.2...v1.4.0](https://github.com/MemShellParty/MemShellParty/compare/v1.3.2...v1.4.0)
 
-## [v1.3.2](https://github.com/ReaJason/MemShellParty/releases/tag/v1.3.2) - 2025-02-25
+## [v1.3.2](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.3.2) - 2025-02-25
 
 ### Fixed
 
@@ -516,9 +636,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 支持一键构建的 Dockerfile，适配需要 NGINX 反代的场景
 - 代码重构支持一处注册所有 Server 的 Shell 配置
 
-**Full Changelog:** [v1.3.1...v1.3.2](https://github.com/ReaJason/MemShellParty/compare/v1.3.1...v1.3.2)
+**Full Changelog:** [v1.3.1...v1.3.2](https://github.com/MemShellParty/MemShellParty/compare/v1.3.1...v1.3.2)
 
-## [v1.3.1](https://github.com/ReaJason/MemShellParty/releases/tag/v1.3.1) - 2025-02-20
+## [v1.3.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.3.1) - 2025-02-20
 
 ### Added
 
@@ -528,9 +648,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 修复 UI 在修改目标服务时，挂载类型有时未跟着变化导致生成失败
 
-**Full Changelog:** [v1.3.0...v1.3.1](https://github.com/ReaJason/MemShellParty/compare/v1.3.0...v1.3.1)
+**Full Changelog:** [v1.3.0...v1.3.1](https://github.com/MemShellParty/MemShellParty/compare/v1.3.0...v1.3.1)
 
-## [v1.3.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.3.0) - 2025-02-20
+## [v1.3.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.3.0) - 2025-02-20
 
 ### Added
 
@@ -546,9 +666,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 修复 UI 在仅修改打包方式重新生成时，多选 payload 下拉框置空，且 payload 没有变为最新的。
 
-**Full Changelog:** [v1.2.1...v1.3.0](https://github.com/ReaJason/MemShellParty/compare/v1.2.1...v1.3.0)
+**Full Changelog:** [v1.2.1...v1.3.0](https://github.com/MemShellParty/MemShellParty/compare/v1.2.1...v1.3.0)
 
-## [v1.2.1](https://github.com/ReaJason/MemShellParty/releases/tag/v1.2.1) - 2025-02-19
+## [v1.2.1](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.2.1) - 2025-02-19
 
 ### Changed
 
@@ -558,9 +678,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 修复 CB110 版本 serialVersionUID 修改失效导致无法利用成功
 
-**Full Changelog:** [v1.2.0...v1.2.1](https://github.com/ReaJason/MemShellParty/compare/v1.2.0...v1.2.1)
+**Full Changelog:** [v1.2.0...v1.2.1](https://github.com/MemShellParty/MemShellParty/compare/v1.2.0...v1.2.1)
 
-## [v1.2.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.2.0) - 2025-02-19
+## [v1.2.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.2.0) - 2025-02-19
 
 ### Added
 
@@ -576,9 +696,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 修复随机类名如果为保留字时会无法加载
 
-**Full Changelog:** [v1.1.0...v1.2.0](https://github.com/ReaJason/MemShellParty/compare/v1.1.0...v1.2.0)
+**Full Changelog:** [v1.1.0...v1.2.0](https://github.com/MemShellParty/MemShellParty/compare/v1.1.0...v1.2.0)
 
-## [v1.1.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.1.0) - 2025-02-15
+## [v1.1.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.1.0) - 2025-02-15
 
 ### Added
 
@@ -594,9 +714,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 修复 sonner 颜色主题未随着修改而变化
 - 修复 IDEA 本地构建 version 一直是 unspecified
 
-**Full Changelog:** [v1.0.0...v1.1.0](https://github.com/ReaJason/MemShellParty/compare/v1.0.0...v1.1.0)
+**Full Changelog:** [v1.0.0...v1.1.0](https://github.com/MemShellParty/MemShellParty/compare/v1.0.0...v1.1.0)
 
-## [v1.0.0](https://github.com/ReaJason/MemShellParty/releases/tag/v1.0.0) - 2025-01-03
+## [v1.0.0](https://github.com/MemShellParty/MemShellParty/releases/tag/v1.0.0) - 2025-01-03
 
 ### Added
 

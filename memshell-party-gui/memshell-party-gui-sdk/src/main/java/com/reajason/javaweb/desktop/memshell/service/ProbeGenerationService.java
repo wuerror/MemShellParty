@@ -1,0 +1,110 @@
+package com.reajason.javaweb.desktop.memshell.service;
+
+import com.reajason.javaweb.desktop.memshell.model.DesktopProbeShellGenerateResult;
+import com.reajason.javaweb.desktop.memshell.model.ProbeShellFormState;
+import com.reajason.javaweb.desktop.memshell.model.SleepRuleFormState;
+import com.reajason.javaweb.memshell.PackerRegistry;
+import com.reajason.javaweb.memshell.config.ObfuscationConfig;
+import com.reajason.javaweb.packer.Packer;
+import com.reajason.javaweb.packer.PackerSupport;
+import com.reajason.javaweb.probe.ProbeContent;
+import com.reajason.javaweb.probe.ProbeMethod;
+import com.reajason.javaweb.probe.ProbeShellGenerator;
+import com.reajason.javaweb.probe.ProbeShellResult;
+import com.reajason.javaweb.probe.config.DnsLogConfig;
+import com.reajason.javaweb.probe.config.ProbeConfig;
+import com.reajason.javaweb.probe.config.ProbeContentConfig;
+import com.reajason.javaweb.probe.config.ResponseConfig;
+import com.reajason.javaweb.probe.config.SleepConfig;
+import com.reajason.javaweb.probe.config.SleepRule;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 探测马进程内生成 + 打包，流程对齐 boot 端 GenerationService.generateProbeShell。
+ */
+public class ProbeGenerationService {
+
+    public DesktopProbeShellGenerateResult generate(ProbeShellFormState s) {
+        String packMethod = s.getPackingMethod() == null ? "" : s.getPackingMethod().trim();
+        ProbeMethod method = ProbeMethod.valueOf(s.getProbeMethod());
+        // 留空时由 ProbeShellGenerator 随机生成；SpringGzipJDK17 系打包方式则必须落在
+        // org.springframework.expression 包下，调用方没给合法类名时用词表补齐
+        String shellClassName = blankToNull(s.getShellClassName());
+        if (!packMethod.isEmpty()) {
+            Packer packer = PackerRegistry.getInstance().get(packMethod);
+            if (packer.requiresSpringExpressionPackage()
+                    && !PackerSupport.isSpringExpressionClassName(shellClassName)) {
+                shellClassName = packer.generateSpringExpressionClassName();
+            }
+        }
+        ProbeConfig probeConfig = ProbeConfig.builder()
+                .probeMethod(method)
+                .probeContent(ProbeContent.valueOf(s.getProbeContent()))
+                .shellClassName(shellClassName)
+                .targetJreVersion(parseInt(s.getTargetJdkVersion(), 50))
+                .debug(s.isDebug())
+                .byPassJavaModule(s.isByPassJavaModule())
+                .shrink(s.isShrink())
+                .staticInitialize(s.isStaticInitialize())
+                .lambdaSuffix(s.isLambdaSuffix())
+                .obfuscation(GenerationService.buildObfuscation(s.isObfuscation(), s.getObfuscationOptions()))
+                .build();
+
+        ProbeContentConfig contentConfig = buildContentConfig(s, method);
+        ProbeShellResult result = ProbeShellGenerator.generate(probeConfig, contentConfig);
+
+        String payload = PackerRegistry.getInstance().pack(packMethod, result);
+        String methodLabel = packMethod.isEmpty() ? PackerRegistry.RAW_LABEL : packMethod;
+        return new DesktopProbeShellGenerateResult(result, methodLabel, payload);
+    }
+
+    /**
+     * 对齐 boot ProbeShellGenerateRequest.parseProbeContentConfig。
+     */
+    private ProbeContentConfig buildContentConfig(ProbeShellFormState s, ProbeMethod method) {
+        if (ProbeMethod.DNSLog.equals(method)) {
+            return DnsLogConfig.builder()
+                    .host(blankToNull(s.getHost()))
+                    .build();
+        }
+        if (ProbeMethod.Sleep.equals(method)) {
+            List<SleepRule> rules = new ArrayList<SleepRule>();
+            for (SleepRuleFormState rule : s.getSleepRules()) {
+                rules.add(new SleepRule(blankToNull(rule.getServer()), parseInt(rule.getSeconds(), 0)));
+            }
+            return SleepConfig.builder().sleepRules(rules).build();
+        }
+        if (ProbeMethod.ResponseBody.equals(method)) {
+            return ResponseConfig.builder()
+                    .server(blankToNull(s.getServer()))
+                    // 自定义 builder 忽略空白值，留空时回落到内置随机参数名
+                    .reqParamName(s.getReqParamName())
+                    .commandTemplate(blankToNull(s.getCommandTemplate()))
+                    .build();
+        }
+        if (ProbeMethod.ResponseHeader.equals(method)) {
+            return ResponseConfig.builder()
+                    .server(blankToNull(s.getServer()))
+                    .reqParamName(s.getReqParamName())
+                    .commandTemplate(blankToNull(s.getCommandTemplate()))
+                    // 留空由生成器随机生成 X- 前缀头名，并写回结果
+                    .respHeaderName(blankToNull(s.getRespHeaderName()))
+                    .build();
+        }
+        throw new IllegalArgumentException("Unsupported probe method: " + method);
+    }
+
+    private static int parseInt(String value, int defaultValue) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (Exception ignored) {
+            return defaultValue;
+        }
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.trim().isEmpty() ? null : s;
+    }
+}

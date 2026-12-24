@@ -1,31 +1,99 @@
-import type { InjectorConfig, ShellConfig, ShellToolConfig } from "@/types/memshell";
+import type {
+  InjectorConfig,
+  ObfuscationConfig,
+  ShellConfig,
+  ShellToolConfig,
+  ShellToolConfigEntry,
+} from "@/types/memshell";
 import type { ProbeConfig, ProbeContentConfig } from "@/types/probeshell";
 import type { MemShellFormSchema, ProbeShellFormSchema } from "@/types/schema";
 
-const UPPERCASE_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const CLASS_NAME_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+import { usesRequestParam } from "@/lib/probe-config";
 
-function getRandomIndex(max: number) {
-  if (globalThis.crypto?.getRandomValues) {
-    return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % max;
+/**
+ * 混淆选项：key=value 多行文本 → options 对象（与桌面端 OptionRegistry.parseFromText 同格式）。
+ * 空行与 #、// 注释忽略；值保持字符串，由后端 OptionRegistry 统一做类型与范围校验。
+ */
+export function buildObfuscation(enabled?: boolean, optionsText?: string): ObfuscationConfig {
+  if (!enabled) {
+    return { enabled: false };
   }
-  return Math.floor(Math.random() * max);
+  const text = optionsText?.trim();
+  if (!text) {
+    return { enabled: true, options: {} };
+  }
+  const options: Record<string, string> = {};
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//")) {
+      continue;
+    }
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) {
+      throw new Error(`Invalid obfuscation option line (expected key=value): ${trimmed}`);
+    }
+    options[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim();
+  }
+  return { enabled: true, options };
 }
 
-function getRandomChar(chars: string) {
-  return chars[getRandomIndex(chars.length)];
+export function restoreMemShellFormValues(formValue: MemShellFormSchema): MemShellFormSchema {
+  return {
+    ...formValue,
+    obfuscationScope: formValue.obfuscationScope ?? "ALL",
+  };
 }
 
-function generateSpringExpressionInjectorClassName() {
-  const randomName = Array.from({ length: 5 }, () => getRandomChar(CLASS_NAME_LETTERS)).join("");
-  return `org.springframework.expression.${getRandomChar(UPPERCASE_LETTERS)}${randomName}Util`;
+function currentShellToolParams(
+  formValue: MemShellFormSchema,
+  shellToolConfigs?: Array<ShellToolConfigEntry>,
+) {
+  return shellToolConfigs?.find((config) => config.tool === formValue.shellTool)?.params;
 }
 
-function isSpringGzipJdk17RelatedPacker(packer: string) {
-  return packer.endsWith("SpringGzipJDK17");
+function isObjectValue(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function transformToPostData(formValue: MemShellFormSchema) {
+export function missingRequiredRemoteFields(
+  formValue: MemShellFormSchema,
+  shellToolConfigs?: Array<ShellToolConfigEntry>,
+): string[] {
+  const values = formValue as Record<string, unknown>;
+  return (currentShellToolParams(formValue, shellToolConfigs) ?? [])
+    .filter((param) => param.ui?.kind === "remote-select" && param.ui.required)
+    .filter((param) => {
+      const value = values[param.name];
+      return value === undefined || value === null || (typeof value === "string" && !value.trim());
+    })
+    .map((param) => param.name);
+}
+
+/** Remote values are generation-time inputs, not reusable per-user history state. */
+export function sanitizeMemShellHistoryValues(
+  formValue: MemShellFormSchema,
+  shellToolConfigs?: Array<ShellToolConfigEntry>,
+): MemShellFormSchema {
+  const ordinaryCurrentNames = new Set(
+    (currentShellToolParams(formValue, shellToolConfigs) ?? [])
+      .filter((param) => param.ui?.kind !== "remote-select")
+      .map((param) => param.name),
+  );
+  const remoteNames = (shellToolConfigs ?? []).flatMap((config) =>
+    config.params.filter((param) => param.ui?.kind === "remote-select").map((param) => param.name),
+  );
+  if (remoteNames.length === 0) return formValue;
+  const sanitized = { ...formValue } as Record<string, unknown>;
+  for (const name of remoteNames) {
+    if (!ordinaryCurrentNames.has(name)) delete sanitized[name];
+  }
+  return sanitized as MemShellFormSchema;
+}
+
+export function transformToPostData(
+  formValue: MemShellFormSchema,
+  shellToolConfigs?: Array<ShellToolConfigEntry>,
+) {
   const shellConfig: ShellConfig = {
     server: formValue.server,
     serverVersion: formValue.serverVersion,
@@ -36,29 +104,44 @@ export function transformToPostData(formValue: MemShellFormSchema) {
     byPassJavaModule: formValue.byPassJavaModule,
     shrink: formValue.shrink,
     lambdaSuffix: formValue.lambdaSuffix,
-    probe: formValue.probe,
+    probe: formValue.probe
+      ? {
+          probeMethod: formValue.probeMethod || "ResponseBody",
+          probeContent: "Bytecode",
+          respHeaderName:
+            formValue.probeMethod === "ResponseHeader" ? formValue.respHeaderName : undefined,
+        }
+      : undefined,
+    obfuscation: buildObfuscation(formValue.obfuscation, formValue.obfuscationOptions),
+    obfuscationScope: formValue.obfuscationScope ?? "ALL",
   };
+  // Only the current shell tool's own params (per the config catalog) plus shellClassName may be
+  // sent: values left over from another tool are rejected by the backend.
   const shellToolConfig: ShellToolConfig = {
     shellClassName: formValue.shellClassName,
-    godzillaPass: formValue.godzillaPass,
-    godzillaKey: formValue.godzillaKey,
-    commandParamName: formValue.commandParamName,
-    commandTemplate: formValue.commandTemplate,
-    behinderPass: formValue.behinderPass,
-    behinderProtocol: formValue.behinderProtocol,
-    antSwordPass: formValue.antSwordPass,
-    headerName: formValue.headerName,
-    headerValue: formValue.headerValue,
-    shellClassBase64: formValue.shellClassBase64,
-    encryptor: formValue.encryptor,
-    implementationClass: formValue.implementationClass,
   };
+  const shellToolParams = currentShellToolParams(formValue, shellToolConfigs);
+  for (const param of shellToolParams ?? []) {
+    const value = formValue[param.name as keyof MemShellFormSchema] as unknown;
+    if (param.type === "object") {
+      if (value === undefined || value === null || value === "") continue;
+      if (isObjectValue(value)) {
+        shellToolConfig[param.name] = value;
+      } else if (param.ui?.kind === "remote-select" && typeof value === "string") {
+        shellToolConfig[param.name] = value;
+      } else {
+        throw new TypeError(`Shell tool object parameter must be a JSON object: ${param.name}`);
+      }
+    } else if (typeof value === "string" && value !== "") {
+      shellToolConfig[param.name] = value;
+    }
+  }
 
   const injectorConfig: InjectorConfig = {
     urlPattern: formValue.urlPattern,
-    injectorClassName: isSpringGzipJdk17RelatedPacker(formValue.packingMethod)
-      ? generateSpringExpressionInjectorClassName()
-      : formValue.injectorClassName,
+    // SpringGzipJDK17 系打包方式的 org.springframework.expression 类名由服务端用词表补齐，
+    // 这里不再生成随机大小写字母
+    injectorClassName: formValue.injectorClassName,
     staticInitialize: formValue.staticInitialize,
   };
   return {
@@ -66,6 +149,32 @@ export function transformToPostData(formValue: MemShellFormSchema) {
     shellToolConfig,
     injectorConfig,
     packer: formValue.packingMethod,
+  };
+}
+
+export function normalizeProbeFormValues(formValue: ProbeShellFormSchema): ProbeShellFormSchema {
+  if (formValue.sleepRules?.length) {
+    return {
+      ...formValue,
+      sleepRules: formValue.sleepRules.map((rule) => ({ ...rule })),
+      sleepServer: undefined,
+      seconds: undefined,
+    };
+  }
+  const legacySeconds = formValue.seconds;
+  return {
+    ...formValue,
+    sleepRules: [
+      {
+        server: formValue.sleepServer?.trim() || "Tomcat",
+        sleepSeconds:
+          legacySeconds !== undefined && Number.isInteger(legacySeconds) && legacySeconds > 0
+            ? legacySeconds
+            : 5,
+      },
+    ],
+    sleepServer: undefined,
+    seconds: undefined,
   };
 }
 
@@ -79,15 +188,20 @@ export function transformToProbePostData(formValue: ProbeShellFormSchema) {
     byPassJavaModule: formValue.byPassJavaModule,
     staticInitialize: formValue.staticInitialize,
     lambdaSuffix: formValue.lambdaSuffix,
+    obfuscation: buildObfuscation(formValue.obfuscation, formValue.obfuscationOptions),
   };
   const probeContentConfig: ProbeContentConfig = {
     host: formValue.host,
-    seconds: formValue.seconds,
-    sleepServer: formValue.sleepServer,
     server: formValue.server,
-    reqParamName: formValue.reqParamName,
+    reqParamName: usesRequestParam(formValue.probeContent, formValue.server)
+      ? formValue.reqParamName
+      : undefined,
     commandTemplate: formValue.commandTemplate,
+    respHeaderName: formValue.respHeaderName,
   };
+  if (formValue.probeMethod === "Sleep") {
+    probeContentConfig.sleepRules = formValue.sleepRules ?? [];
+  }
 
   return {
     probeConfig,
@@ -117,18 +231,16 @@ export function generateShareableUrl(values: MemShellFormSchema): string {
   addParam("debug", values.debug, false);
   addParam("byPassJavaModule", values.byPassJavaModule, false);
   addParam("shellClassName", values.shellClassName, "");
-  addParam("shellTool", values.shellTool, "Godzilla");
+  addParam("shellTool", values.shellTool, "");
   addParam("shellType", values.shellType, "Listener");
   addParam("urlPattern", values.urlPattern, "/*");
-  addParam("godzillaPass", values.godzillaPass, "pass");
-  addParam("godzillaKey", values.godzillaKey, "key");
-  addParam("commandParamName", values.commandParamName, "cmd");
-  addParam("behinderPass", values.behinderPass, "pass");
-  addParam("antSwordPass", values.antSwordPass, "ant");
+  addParam("pass", values.pass, "pass");
+  addParam("key", values.key, "key");
+  addParam("paramName", values.paramName, "cmd");
   addParam("headerName", values.headerName, "User-Agent");
   addParam("headerValue", values.headerValue, "test");
   addParam("injectorClassName", values.injectorClassName, "");
-  addParam("packingMethod", values.packingMethod, "Base64");
+  addParam("packingMethod", values.packingMethod, "DefaultBase64");
   addParam("shrink", values.shrink, false);
   addParam("shellClassBase64", values.shellClassBase64, "");
 

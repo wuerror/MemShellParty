@@ -22,17 +22,21 @@ public class Wildfly26ContainerTest extends AbstractContainerTest {
             "quay.io/wildfly/wildfly:26.1.3.Final-jdk11",
             "/opt/jboss/wildfly/standalone/deployments/app.war")
             .targetJdkVersion(Opcodes.V11)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER
+                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .probeShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
-                    ShellType.LISTENER
+                    ShellType.LISTENER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

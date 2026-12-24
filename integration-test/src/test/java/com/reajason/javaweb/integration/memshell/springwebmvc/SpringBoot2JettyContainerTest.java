@@ -35,6 +35,7 @@ public class SpringBoot2JettyContainerTest extends AbstractContainerTest {
             .targetJdkVersion(Opcodes.V1_8)
             .contextPath("")
             .healthCheckPath("/test")
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SPRING_WEBMVC_INTERCEPTOR,
                     ShellType.SPRING_WEBMVC_CONTROLLER_HANDLER,
@@ -51,6 +52,7 @@ public class SpringBoot2JettyContainerTest extends AbstractContainerTest {
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
+                    ShellType.LISTENER,
                     ShellType.HANDLER,
                     ShellType.CUSTOMIZER,
                     ShellType.JETTY_AGENT_HANDLER
@@ -71,7 +73,7 @@ public class SpringBoot2JettyContainerTest extends AbstractContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("jettyCasesProvider")
-    void testJetty(String imageName, String shellType, String shellTool, Packers packer) {
+    void testJetty(String imageName, String shellType, String shellTool, String packer) {
         runShellInject(JETTY_CONFIG, shellType, shellTool, packer);
     }
 

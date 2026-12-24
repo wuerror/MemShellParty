@@ -23,12 +23,16 @@ public class Jetty10ContainerTest extends AbstractContainerTest {
             .jetty("jetty:10-jre11")
             .serverVersion("7+")
             .targetJdkVersion(Opcodes.V11)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
                     ShellType.HANDLER,
                     ShellType.CUSTOMIZER,
+                    ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET,
                     ShellType.JETTY_AGENT_HANDLER
             ))
             .testPackers(List.of(Packers.JSP))
@@ -37,7 +41,9 @@ public class Jetty10ContainerTest extends AbstractContainerTest {
                     ShellType.FILTER,
                     ShellType.LISTENER,
                     ShellType.HANDLER,
-                    ShellType.CUSTOMIZER
+                    ShellType.CUSTOMIZER,
+                    ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

@@ -10,11 +10,12 @@ import {
   Heart,
   Mail,
   Package,
+  Puzzle,
   Shield,
   User,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { Icons } from "@/components/icons";
 import { LineShadowText } from "@/components/magicui/line-shadow-text";
@@ -25,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { env } from "@/config";
 import { siteConfig } from "@/lib/config";
+import { preserveCurrentQuery, preserveQuery } from "@/utils/preserve-query";
 
 import { baseOptions } from "../lib/layout.shared";
 
@@ -35,7 +37,22 @@ type VersionInfo = {
   releaseUrl: string;
 };
 
+type InstalledPlugin = {
+  jarFileName: string;
+  name: string;
+  version?: string | null;
+  author?: string | null;
+  description?: string | null;
+  homepage?: string | null;
+  license?: string | null;
+  source?: string | null;
+  spiServices: string[];
+  loaded: boolean;
+  loadError?: string | null;
+};
+
 export default function AboutPage() {
+  const location = useLocation();
   const theme = useTheme();
   const shadowColor = theme.theme === "dark" ? "#ffffff" : "#000000";
   const {
@@ -45,11 +62,21 @@ export default function AboutPage() {
   } = useQuery<VersionInfo>({
     queryKey: ["version"],
     queryFn: async () => {
-      const response = await fetch(`${env.API_URL}/api/version`);
+      const response = await fetch(preserveCurrentQuery(`${env.API_URL}/api/version`));
       if (response.ok) {
         return await response.json();
       }
       return "Unknown";
+    },
+  });
+  const { data: installedPlugins, isPending: pluginsPending } = useQuery<InstalledPlugin[]>({
+    queryKey: ["plugins"],
+    queryFn: async () => {
+      const response = await fetch(preserveCurrentQuery(`${env.API_URL}/api/plugins`));
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
     },
   });
   const inProduction = env.MODE === "production";
@@ -226,6 +253,58 @@ export default function AboutPage() {
         <motion.section
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="container mx-auto px-4 py-16"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-8 flex items-center">
+              <Puzzle className="mr-3 h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold">Installed Plugins</h2>
+            </div>
+            {pluginsPending ? (
+              <Card>
+                <CardContent className="p-6 text-sm text-muted-foreground">Loading...</CardContent>
+              </Card>
+            ) : installedPlugins && installedPlugins.length > 0 ? (
+              <div className="space-y-4">
+                {installedPlugins.map((plugin) => (
+                  <Card key={plugin.jarFileName}>
+                    <CardContent className="p-6">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h3 className="text-lg font-semibold">{plugin.name}</h3>
+                        {plugin.version && <Badge variant="secondary">v{plugin.version}</Badge>}
+                        {!plugin.loaded && <Badge variant="destructive">Load failed</Badge>}
+                      </div>
+                      {plugin.description && (
+                        <p className="mt-2 text-sm text-muted-foreground">{plugin.description}</p>
+                      )}
+                      <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                        <PluginInfoRow label="Author" value={plugin.author} />
+                        <PluginInfoRow label="Homepage" value={plugin.homepage} />
+                        <PluginInfoRow label="Jar File" value={plugin.jarFileName} />
+                        <PluginInfoRow label="Provides" value={plugin.spiServices?.join(", ")} />
+                      </div>
+                      {plugin.loadError && (
+                        <p className="mt-3 text-sm text-destructive">{plugin.loadError}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="p-6 text-sm text-muted-foreground">
+                  No external plugins installed. Place plugin jars in the plugins directory and
+                  restart.
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.6 }}
           className="container mx-auto px-4 py-16"
         >
@@ -246,7 +325,7 @@ export default function AboutPage() {
                   </p>
                   <Link
                     className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                    to="/docs"
+                    to={preserveQuery("/docs", location)}
                   >
                     Read Docs <ExternalLink className="h-3 w-3" />
                   </Link>
@@ -315,5 +394,14 @@ export default function AboutPage() {
         </footer>
       </div>
     </HomeLayout>
+  );
+}
+
+function PluginInfoRow({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div className="flex gap-2">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="break-all">{value || "—"}</span>
+    </div>
   );
 }

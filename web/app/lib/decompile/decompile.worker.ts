@@ -1,5 +1,5 @@
 import "./prism-worker-guard";
-import { decompile } from "@run-slicer/cfr";
+import { decompileClassFile } from "@jar-analyzer/jsd";
 import Prism from "prismjs";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-java";
@@ -12,10 +12,15 @@ export interface DecompiledClass {
   lines: TokenLine[];
 }
 
+export type DecompileTarget = "shell" | "helper" | "injector";
+
 export interface DecompileRequest {
   id: number;
+  target?: DecompileTarget;
   shellClassName: string;
   shellBytesBase64: string;
+  helperClassName?: string;
+  helperBytesBase64?: string;
   injectorClassName?: string;
   injectorBytesBase64?: string;
 }
@@ -23,6 +28,7 @@ export interface DecompileRequest {
 export interface DecompileResponse {
   id: number;
   shell?: DecompiledClass;
+  helper?: DecompiledClass;
   injector?: DecompiledClass;
   error?: string;
 }
@@ -34,10 +40,6 @@ function base64ToBytes(base64String: string) {
     bytes[i] = byteCharacters.charCodeAt(i);
   }
   return bytes;
-}
-
-function toJvmClassName(className: string) {
-  return className.replaceAll(".", "/");
 }
 
 function tokenizeToLines(code: string): TokenLine[] {
@@ -69,42 +71,37 @@ function tokenizeToLines(code: string): TokenLine[] {
   return lines;
 }
 
-/** CFR options: no "Could not load the following classes" list, no version banner */
-const CFR_OPTIONS = { comments: "false", showversion: "false" };
-
-/** Strip CFR's leading "Decompiled with CFR" banner comment */
-function stripCfrBanner(source: string): string {
-  return source.replace(/^\/\*\r?\n \* Decompiled with CFR[\s\S]*?\*\/\r?\n?/, "");
-}
-
-async function decompileClass(
-  jvmClassName: string,
-  classes: Map<string, Uint8Array>,
-): Promise<DecompiledClass> {
-  const raw = await decompile(jvmClassName, {
-    source: (name) => classes.get(name) ?? null,
-    options: CFR_OPTIONS,
-  });
-  const source = stripCfrBanner(raw);
+function decompileClass(bytes: Uint8Array): DecompiledClass {
+  const source = decompileClassFile(bytes, { banner: false }).source;
   return { source, lines: tokenizeToLines(source) };
 }
 
-self.onmessage = async (event: MessageEvent<DecompileRequest>) => {
-  const { id, shellClassName, shellBytesBase64, injectorClassName, injectorBytesBase64 } =
-    event.data;
+self.onmessage = (event: MessageEvent<DecompileRequest>) => {
+  const {
+    id,
+    shellBytesBase64,
+    helperClassName,
+    helperBytesBase64,
+    injectorClassName,
+    injectorBytesBase64,
+    target = "shell",
+  } = event.data;
   try {
-    const classes = new Map<string, Uint8Array>([
-      [toJvmClassName(shellClassName), base64ToBytes(shellBytesBase64)],
-    ]);
+    const hasHelper = helperClassName && helperBytesBase64;
     const hasInjector = injectorClassName && injectorBytesBase64;
-    if (hasInjector) {
-      classes.set(toJvmClassName(injectorClassName), base64ToBytes(injectorBytesBase64));
+    let shell: DecompiledClass | undefined;
+    let helper: DecompiledClass | undefined;
+    let injector: DecompiledClass | undefined;
+    if (target === "shell") {
+      shell = decompileClass(base64ToBytes(shellBytesBase64));
+    } else if (target === "helper") {
+      if (!hasHelper || !helperBytesBase64) throw new Error("helper class is unavailable");
+      helper = decompileClass(base64ToBytes(helperBytesBase64));
+    } else {
+      if (!hasInjector || !injectorBytesBase64) throw new Error("injector class is unavailable");
+      injector = decompileClass(base64ToBytes(injectorBytesBase64));
     }
-    const shell = await decompileClass(toJvmClassName(shellClassName), classes);
-    const injector = hasInjector
-      ? await decompileClass(toJvmClassName(injectorClassName), classes)
-      : undefined;
-    self.postMessage({ id, shell, injector } satisfies DecompileResponse);
+    self.postMessage({ id, shell, helper, injector } satisfies DecompileResponse);
   } catch (error) {
     self.postMessage({
       id,

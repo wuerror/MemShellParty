@@ -5,7 +5,7 @@
 
 <div align="center">
 
-[![release](https://img.shields.io/github/v/release/reajason/memshellparty?label=Release&style=flat-square)](https://github.com/ReaJason/MemShellParty/releases)
+[![release](https://img.shields.io/github/v/release/MemShellParty/MemShellParty?label=Release&style=flat-square)](https://github.com/MemShellParty/MemShellParty/releases)
 [![MavenCentral](https://img.shields.io/maven-central/v/io.github.reajason/generator?label=MavenCentral&style=flat-square)](https://central.sonatype.com/artifact/io.github.reajason/generator)
 [![docker-pulls](https://img.shields.io/docker/pulls/reajason/memshell-party?label=DockerHub%20Pulls&style=flat-square)](https://hub.docker.com/r/reajason/memshell-party)
 </div>
@@ -66,10 +66,49 @@ After deploying with Docker, access http://127.0.0.1:8080
 docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party reajason/memshell-party:latest
 
 # Pull the latest image from Github Container Registry
-docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.io/reajason/memshell-party:latest
+docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.io/memshellparty/memshell-party:latest
 
 # Poor network quality? Use the Nanjing University Github Container Registry mirror
-docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.nju.edu.cn/reajason/memshell-party:latest
+docker run --pull=always --rm -it -d -p 8080:8080 --name memshell-party ghcr.nju.edu.cn/memshellparty/memshell-party:latest
+```
+
+### Desktop App (Swing GUI)
+
+> Ideal when you don't want to deploy the web service — a single double-clickable Jar.
+
+Download `memshell-party-gui-x.y.z.jar` from [Releases](https://github.com/MemShellParty/MemShellParty/releases), then double-click it or launch from the command line:
+
+```bash
+java -jar memshell-party-gui-x.y.z.jar
+```
+
+Runtime requirements: JDK 8+ on Windows / Linux; JDK 26+ recommended on macOS (JDK 8 has no HiDPI scaling so the UI looks blurry, and JDK 17/21 on macOS 26 have a font rendering issue).
+
+To try features still in development, grab the `desktop-gui` build artifact from a [Dev Deploy](https://github.com/MemShellParty/MemShellParty/actions/workflows/dev-deploy.yaml) workflow run (kept for 7 days).
+
+### MCP Server (for other agents)
+
+The boot service ships with an MCP server implementing the latest MCP specification (Streamable HTTP transport), so other agents can generate memory shells and echo/probe shells directly on the server over the web endpoint `http://127.0.0.1:8080/mcp`.
+
+Three tools are exposed:
+
+- `memshell_capabilities`: lists all supported servers, shell tools, shell (injector) types, packers and probe methods (call this first to discover valid values)
+- `generate_memshell`: generates a memory shell on the server and returns `memShellResult` and `packResult` (Godzilla, Behinder, AntSword, Suo5, Command, etc.); the request has the same shape as `POST /api/memshell/generate`
+- `generate_probe_shell`: generates an echo/probe shell on the server and returns `probeShellResult` and `packResult` (DNSLog / ResponseBody / ResponseHeader / Sleep); the request has the same shape as `POST /api/probe/generate`
+
+Generation runs inside the MCP server, so the payload is returned directly in the tool result and no follow-up REST request or separate REST credential is needed.
+
+MCP client configuration example:
+
+```json
+{
+  "mcpServers": {
+    "memshell-party": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:8080/mcp"
+    }
+  }
+}
 ```
 
 ## Special Thanks

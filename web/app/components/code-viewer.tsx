@@ -1,130 +1,11 @@
-import type { VariantProps } from "class-variance-authority";
-
-import { Check, Copy } from "lucide-react";
-import { type HTMLProps, type ReactNode, useCallback, useEffect, useState } from "react";
-import CopyToClipboard from "react-copy-to-clipboard";
-import { useTranslation } from "react-i18next";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import java from "react-syntax-highlighter/dist/esm/languages/prism/java";
+import { type HTMLProps, type ReactNode, lazy, Suspense } from "react";
 import materialDark from "react-syntax-highlighter/dist/esm/styles/prism/material-dark";
-import { toast } from "sonner";
 
-import { Button, type buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CopyButton } from "@/components/copy-button";
+import { CopyMenuButton, type CopyOption } from "@/components/copy-menu-button";
 import { cn } from "@/lib/utils";
 
-SyntaxHighlighter.registerLanguage("java", java);
-interface CopyButtonProps extends React.ComponentProps<"button"> {
-  value: string;
-  src?: string;
-}
-
-export interface CopyOption {
-  label: string;
-  value: string;
-  disabled?: boolean;
-}
-
-export function CopyButton({
-  value,
-  className,
-  ...buttonProps
-}: Readonly<CopyButtonProps & VariantProps<typeof buttonVariants>>) {
-  const [hasCopied, setHasCopied] = useState(false);
-  const { t } = useTranslation(["common"]);
-
-  useEffect(() => {
-    if (hasCopied) {
-      const timer = setTimeout(() => {
-        setHasCopied(false);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [hasCopied]);
-
-  const handleCopy = useCallback(() => {
-    if (!hasCopied) {
-      setHasCopied(true);
-      toast.success(t("copySuccess"), { duration: 1000 });
-    }
-  }, [hasCopied, t]);
-
-  return (
-    <CopyToClipboard.CopyToClipboard text={value} onCopy={handleCopy}>
-      <Button
-        {...buttonProps}
-        variant="ghost"
-        size="icon"
-        type="button"
-        className={cn("h-7 w-7 [&_svg]:h-4 [&_svg]:w-4", className)}
-        disabled={hasCopied || buttonProps.disabled}
-      >
-        {hasCopied ? <Check /> : <Copy />}
-      </Button>
-    </CopyToClipboard.CopyToClipboard>
-  );
-}
-
-export function CopyMenuButton({
-  options,
-  className,
-  ...buttonProps
-}: Readonly<
-  { options: CopyOption[] } & React.ComponentProps<"button"> & VariantProps<typeof buttonVariants>
->) {
-  const [hasCopied, setHasCopied] = useState(false);
-  const { t } = useTranslation(["common"]);
-
-  useEffect(() => {
-    if (hasCopied) {
-      const timer = setTimeout(() => {
-        setHasCopied(false);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [hasCopied]);
-
-  const handleCopy = useCallback(() => {
-    if (!hasCopied) {
-      setHasCopied(true);
-      toast.success(t("copySuccess"), { duration: 1000 });
-    }
-  }, [hasCopied, t]);
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            {...buttonProps}
-            variant="ghost"
-            size="icon"
-            type="button"
-            className={cn("h-7 w-7 [&_svg]:h-4 [&_svg]:w-4", className)}
-          />
-        }
-      >
-        {hasCopied ? <Check /> : <Copy />}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {options.map((option) => (
-          <CopyToClipboard.CopyToClipboard
-            key={option.label}
-            text={option.value}
-            onCopy={handleCopy}
-          >
-            <DropdownMenuItem disabled={option.disabled}>{option.label}</DropdownMenuItem>
-          </CopyToClipboard.CopyToClipboard>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
+const SyntaxHighlighter = lazy(() => import("@/components/syntax-highlighter"));
 
 export default function CodeViewer({
   code,
@@ -132,19 +13,26 @@ export default function CodeViewer({
   button,
   language,
   height,
+  fillHeight = false,
   showLineNumbers = true,
   wrapLongLines = true,
   copyLabel,
   copyDisabled = false,
   copyOptions,
+  onCopy,
 }: Readonly<CodeViewerProps>) {
   const lineProps: lineTagPropsFunction | HTMLProps<HTMLElement> | undefined = wrapLongLines
     ? { style: { overflowWrap: "break-word", whiteSpace: "pre-wrap" } }
     : undefined;
   return (
-    <div className="rounded-lg border">
+    <div
+      className={cn("rounded-lg border", fillHeight && "xl:flex xl:h-full xl:min-h-0 xl:flex-col")}
+    >
       <div
-        className={cn("flex items-center justify-end border-b p-2", header && "justify-between")}
+        className={cn(
+          "flex shrink-0 items-center justify-end border-b p-2",
+          header && "justify-between",
+        )}
       >
         {header}
         <div className="flex items-center gap-2">
@@ -165,28 +53,52 @@ export default function CodeViewer({
               aria-label={copyLabel}
               title={copyLabel}
               disabled={copyDisabled}
+              onCopy={onCopy}
             />
           )}
         </div>
       </div>
-      <div className="wrap-all relative overflow-hidden text-xs">
-        <SyntaxHighlighter
-          language={language}
-          style={materialDark}
-          showLineNumbers={showLineNumbers}
-          wrapLongLines={wrapLongLines}
-          lineProps={lineProps}
-          customStyle={{
-            margin: 0,
-            padding: showLineNumbers ? 0 : "1em 1em",
-            borderRadius: "0 0 var(--radius) var(--radius)",
-            height: height,
-            whiteSpace: wrapLongLines ? "pre-wrap" : "pre",
-            overflowWrap: wrapLongLines ? "normal" : "break-word",
-          }}
+      <div
+        className={cn(
+          "wrap-all relative overflow-hidden text-xs",
+          fillHeight && "xl:min-h-0 xl:flex-1",
+        )}
+      >
+        <Suspense
+          fallback={
+            <pre
+              className={cn("m-0 overflow-auto p-4", fillHeight && "xl:h-full!")}
+              style={{
+                height,
+                background: "#2f2f2f",
+                color: "#eee",
+                whiteSpace: wrapLongLines ? "pre-wrap" : "pre",
+                overflowWrap: wrapLongLines ? "break-word" : "normal",
+              }}
+            >
+              {code}
+            </pre>
+          }
         >
-          {code}
-        </SyntaxHighlighter>
+          <SyntaxHighlighter
+            className={fillHeight ? "xl:h-full!" : undefined}
+            language={language}
+            style={materialDark}
+            showLineNumbers={showLineNumbers}
+            wrapLongLines={wrapLongLines}
+            lineProps={lineProps}
+            customStyle={{
+              margin: 0,
+              padding: showLineNumbers ? 0 : "1em 1em",
+              borderRadius: "0 0 var(--radius) var(--radius)",
+              height,
+              whiteSpace: wrapLongLines ? "pre-wrap" : "pre",
+              overflowWrap: wrapLongLines ? "normal" : "break-word",
+            }}
+          >
+            {code}
+          </SyntaxHighlighter>
+        </Suspense>
       </div>
     </div>
   );
@@ -198,10 +110,14 @@ interface CodeViewerProps {
   header?: ReactNode;
   button?: ReactNode;
   height?: string | number;
+  /** 桌面双栏下填满结果面板剩余高度，小屏幕仍使用 height。 */
+  fillHeight?: boolean;
   showLineNumbers?: boolean;
   wrapLongLines?: boolean;
   lineProps?: (lineNumber: number) => React.HTMLProps<HTMLElement>;
   copyLabel?: string;
   copyDisabled?: boolean;
   copyOptions?: CopyOption[];
+  /** 复制 code 本体成功后触发（copyOptions 场景请在选项上单独设置 onCopy） */
+  onCopy?: () => void;
 }

@@ -21,11 +21,14 @@ import java.util.stream.Stream;
 
 import static com.reajason.javaweb.integration.DoesNotContainExceptionMatcher.doesNotContainException;
 import static org.hamcrest.MatcherAssert.assertThat;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * @author ReaJason
  * @since 2025/1/22
  */
+// compose 文件写死宿主端口，同锁互斥避免并发启动端口冲突
+@ResourceLock("fixed-port-compose")
 @Testcontainers
 @Slf4j
 public class XxlJob202ContainerTest {
@@ -40,7 +43,7 @@ public class XxlJob202ContainerTest {
     static Stream<Arguments> casesProvider() {
         String server = Server.XXLJOB;
         List<String> supportedShellTypes = List.of(ShellType.NETTY_HANDLER);
-        List<Packers> testPackers = List.of(Packers.XxlJobHessian);
+        List<String> testPackers = List.of(Packers.XxlJobHessian);
         return TestCasesProvider.getTestCases(imageName, server, supportedShellTypes, testPackers);
     }
 
@@ -53,8 +56,9 @@ public class XxlJob202ContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("casesProvider")
-    void test(String imageName, String shellType, String shellTool, Packers packer) {
-        ShellAssertion.shellInjectIsOk(getUrl(), Server.XXLJOB, shellType, shellTool, Opcodes.V1_8, packer);
+    void test(String imageName, String shellType, String shellTool, String packer) {
+        ShellAssertion.shellInjectIsOk(getUrl(), Server.XXLJOB, shellType, shellTool,
+                Opcodes.V1_8, packer, "admin:8080");
     }
 
     public static String getUrl() {

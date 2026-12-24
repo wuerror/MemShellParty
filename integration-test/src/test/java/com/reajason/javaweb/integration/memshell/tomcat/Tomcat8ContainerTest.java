@@ -22,6 +22,8 @@ import java.util.List;
 public class Tomcat8ContainerTest extends AbstractContainerTest {
     private static final ContainerTestConfig CONFIG = ContainerTestConfig.tomcat("tomcat:8-jre8")
             .targetJdkVersion(Opcodes.V1_8)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.FILTER,
                     ShellType.SERVLET,
@@ -29,6 +31,7 @@ public class Tomcat8ContainerTest extends AbstractContainerTest {
                     ShellType.VALVE,
                     ShellType.PROXY_VALVE,
                     ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET,
                     ShellType.UPGRADE,
                     ShellType.AGENT_FILTER_CHAIN,
                     ShellType.CATALINA_AGENT_CONTEXT_VALVE
@@ -40,7 +43,8 @@ public class Tomcat8ContainerTest extends AbstractContainerTest {
                     ShellType.LISTENER,
                     ShellType.VALVE,
                     ShellType.PROXY_VALVE,
-                    ShellType.WEBSOCKET
+                    ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

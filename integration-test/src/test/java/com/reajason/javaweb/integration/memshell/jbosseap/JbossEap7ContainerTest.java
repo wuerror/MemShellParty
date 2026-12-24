@@ -22,17 +22,21 @@ public class JbossEap7ContainerTest extends AbstractContainerTest {
             "reajason/jboss:eap-7-jdk8",
             "/usr/local/jboss/standalone/deployments/app.war")
             .targetJdkVersion(Opcodes.V1_6)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER
+                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .probeShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
-                    ShellType.LISTENER
+                    ShellType.LISTENER,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 

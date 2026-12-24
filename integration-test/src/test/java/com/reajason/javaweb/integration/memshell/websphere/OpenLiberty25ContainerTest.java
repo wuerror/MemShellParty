@@ -27,17 +27,21 @@ public class OpenLiberty25ContainerTest extends AbstractContainerTest {
             "/config/dropins/app.war")
             .targetJdkVersion(Opcodes.V17)
             .waitStrategy(Wait.forHttp("/app/").forPort(9080).withStartupTimeout(Duration.ofMinutes(5)))
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.WAS_AGENT_FILTER_MANAGER
+                    ShellType.WAS_AGENT_FILTER_MANAGER,
+                    ShellType.WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .probeShellTypes(List.of(
                     ShellType.SERVLET,
                     ShellType.FILTER,
-                    ShellType.LISTENER
+                    ShellType.LISTENER,
+                    ShellType.WEBSOCKET
             ))
             .build();
 

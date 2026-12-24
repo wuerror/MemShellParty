@@ -1,6 +1,9 @@
 plugins {
-    id("java")
     id("idea")
+    id("maven-publish-all-convention")
+    // apply false so all subprojects share one classloader for this plugin,
+    // otherwise MavenCentralBuildService class identity differs across sibling projects
+    id("com.vanniktech.maven.publish") version "0.35.0" apply false
 }
 
 idea {
@@ -9,16 +12,10 @@ idea {
     }
 }
 
-version = "2.10.0"
+version = "3.3.1"
 
-tasks.register("publishAllToMavenCentral") {
-    dependsOn(":memshell-party-common:publishToMavenCentral")
-    dependsOn(":packer:publishToMavenCentral")
-    dependsOn(":generator:publishToMavenCentral")
-}
-
-tasks.register("publishAllToMavenLocal") {
-    dependsOn(":memshell-party-common:publishToMavenLocal")
-    dependsOn(":packer:publishToMavenLocal")
-    dependsOn(":generator:publishToMavenLocal")
+allprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+    }
 }

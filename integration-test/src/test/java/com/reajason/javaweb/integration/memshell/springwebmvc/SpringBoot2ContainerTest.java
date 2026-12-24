@@ -35,6 +35,7 @@ public class SpringBoot2ContainerTest extends AbstractContainerTest {
             .targetJdkVersion(Opcodes.V1_8)
             .contextPath("")
             .healthCheckPath("/test")
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SPRING_WEBMVC_INTERCEPTOR,
                     ShellType.SPRING_WEBMVC_CONTROLLER_HANDLER,
@@ -53,6 +54,7 @@ public class SpringBoot2ContainerTest extends AbstractContainerTest {
             .targetJdkVersion(Opcodes.V1_8)
             .supportedShellTypes(List.of(
                     ShellType.FILTER,
+                    ShellType.LISTENER,
                     ShellType.VALVE,
                     ShellType.WEBSOCKET,
                     ShellType.AGENT_FILTER_CHAIN,
@@ -74,7 +76,7 @@ public class SpringBoot2ContainerTest extends AbstractContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("tomcatCasesProvider")
-    void testTomcat(String imageName, String shellType, String shellTool, Packers packer) {
+    void testTomcat(String imageName, String shellType, String shellTool, String packer) {
         runShellInject(TOMCAT_CONFIG, shellType, shellTool, packer);
     }
 

@@ -4,14 +4,20 @@ import com.reajason.javaweb.memshell.ShellTool;
 import com.reajason.javaweb.memshell.ShellType;
 import com.reajason.javaweb.packer.Packers;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import com.reajason.javaweb.utils.StringUtils;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -19,6 +25,8 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -32,6 +40,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
  */
 @Slf4j
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public abstract class AbstractContainerTest {
     private static final String NO_PROBE = "__NO_PROBE__";
 
@@ -40,8 +49,7 @@ public abstract class AbstractContainerTest {
     }
 
     protected static GenericContainer<?> buildPythonContainer(Network network) {
-        return new GenericContainer<>(new ImageFromDockerfile()
-                .withDockerfile(ContainerTool.neoGeorgDockerfile))
+        return new GenericContainer<>(imageFromDockerfile(ContainerTool.neoGeorgDockerfile))
                 .withNetwork(network);
     }
 
@@ -72,7 +80,9 @@ public abstract class AbstractContainerTest {
         if (config.getWaitStrategy() != null) {
             container.waitingFor(config.getWaitStrategy());
         } else if (StringUtils.isNotBlank(config.getHealthCheckPath())) {
-            container.waitingFor(Wait.forHttp(config.getHealthCheckPath()));
+            // 默认 60s 启动超时对 CI 高负载下的老旧服务器（如 Resin 3.1.8）偏紧
+            container.waitingFor(Wait.forHttp(config.getHealthCheckPath())
+                    .withStartupTimeout(Duration.ofMinutes(2)));
         }
         container.withExposedPorts(config.getExposedPort());
         if (config.isPrivilegedMode()) {
@@ -115,8 +125,35 @@ public abstract class AbstractContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("casesProvider")
-    void test(String imageName, String shellType, String shellTool, Packers packer) {
+    void test(String imageName, String shellType, String shellTool, String packer) {
         runShellInject(getConfig(), shellType, shellTool, packer);
+    }
+
+    @Test
+    void testFilelessAgentBase64Injection() {
+        ContainerTestConfig config = getConfig();
+        if (!config.isFilelessAgent()) {
+            return;
+        }
+        String shellType = config.getSupportedShellTypes().stream()
+                .filter(type -> type.startsWith(ShellType.AGENT))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("filelessAgent requires an Agent shell type"));
+        runShellInject(config, shellType, ShellTool.Command, Packers.FilelessAgent);
+    }
+
+    // 持久化验证会重启服务，必须在所有运行态测试之后执行。
+    @TestFactory
+    @Order(Integer.MAX_VALUE)
+    Stream<DynamicTest> testAgentPersistence() {
+        ContainerTestConfig config = getConfig();
+        if (!config.isAgentPersist()) {
+            return Stream.empty();
+        }
+        return config.getSupportedShellTypes().stream()
+                .filter(shellType -> shellType.startsWith(ShellType.AGENT))
+                .map(shellType -> DynamicTest.dynamicTest(shellType, () ->
+                        AgentPersistenceAssertion.assertPersistence(config, shellType, getContainer())));
     }
 
     @ParameterizedTest
@@ -129,8 +166,15 @@ public abstract class AbstractContainerTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"ClassLoaderJSP", "ClassLoaderJSPUnicode", "DefineClassJSP", "DefineClassJSPUnicode", "JSPX", "JSPXUnicode"})
-    void testJspPackers(Packers packer) {
+    @ValueSource(strings = {
+            Packers.ClassLoaderJSP,
+            Packers.ClassLoaderJSPUnicode,
+            Packers.DefineClassJSP,
+            Packers.DefineClassJSPUnicode,
+            Packers.JSPX,
+            Packers.JSPXUnicode
+    })
+    void testJspPackers(String packer) {
         ContainerTestConfig config = getConfig();
         if (config.isEnableJspPackerTest()) {
             String shellType = config.isJakarta() ? ShellType.JAKARTA_FILTER : ShellType.FILTER;
@@ -168,18 +212,22 @@ public abstract class AbstractContainerTest {
                 config.getTestPackers());
     }
 
-    protected void runShellInject(ContainerTestConfig config, String shellType, String shellTool, Packers packer) {
-        String url = getUrl();
-        if (StringUtils.isNotBlank(config.getServerVersion())) {
-            ShellAssertion.shellInjectIsOk(url, config.getServer(), config.getServerVersion(), shellType, shellTool,
-                    config.getTargetJdkVersion(), packer, getContainer(), getPythonContainer());
-        } else {
-            ShellAssertion.shellInjectIsOk(url, config.getServer(), shellType, shellTool,
-                    config.getTargetJdkVersion(), packer, getContainer(), getPythonContainer());
+    protected void runShellInject(ContainerTestConfig config, String shellType, String shellTool, String packer) {
+        if (ShellType.isWebSocket(shellType) && !config.isWebSocketSupported()) {
+            Assumptions.assumeTrue(false,
+                    config.getImageName() + " has no JSR-356 WebSocket support");
         }
+        String url = getUrl();
+        String serverVersion = StringUtils.isNotBlank(config.getServerVersion()) ? config.getServerVersion() : null;
+        ShellAssertion.shellInjectIsOk(url, config.getServer(), serverVersion, shellType, shellTool,
+                config.getTargetJdkVersion(), packer, getContainer(), getPythonContainer(), config.getProxyTarget());
     }
 
     protected void runProbeInject(ContainerTestConfig config, String shellType) {
+        if (ShellType.isWebSocket(shellType) && !config.isWebSocketSupported()) {
+            Assumptions.assumeTrue(false,
+                    config.getImageName() + " has no JSR-356 WebSocket support");
+        }
         String url = getUrl();
         int probeTargetJdkVersion = config.getProbeTargetJdkVersion() == null
                 ? config.getTargetJdkVersion()
@@ -194,9 +242,7 @@ public abstract class AbstractContainerTest {
     protected String getUrl() {
         GenericContainer<?> container = getContainer();
         ContainerTestConfig config = getConfig();
-        String host = container.getHost();
-        int port = container.getMappedPort(config.getExposedPort());
-        String url = "http://" + host + ":" + port;
+        String url = ContainerTool.getRootUrl(container, config.getExposedPort());
         String contextPath = config.getContextPath();
         if (StringUtils.isNotBlank(contextPath)) {
             if (!contextPath.startsWith("/")) {
@@ -216,10 +262,15 @@ public abstract class AbstractContainerTest {
         return getContainerField("python", false);
     }
 
+    private static ImageFromDockerfile imageFromDockerfile(Path dockerfilePath) {
+        String imageName = "localhost/memshell-party/" + dockerfilePath.getParent().getFileName() + ":local";
+        // 固定名称并关闭退出清理，避免随机 tag 和每次测试 JVM 不同的 session label。
+        return new ImageFromDockerfile(imageName, false).withDockerfile(dockerfilePath);
+    }
+
     private static GenericContainer<?> createContainer(ContainerTestConfig config) {
         if (config.getDockerfilePath() != null) {
-            return new GenericContainer<>(new ImageFromDockerfile()
-                    .withDockerfile(config.getDockerfilePath()));
+            return new GenericContainer<>(imageFromDockerfile(config.getDockerfilePath()));
         }
         if (StringUtils.isBlank(config.getImageName())) {
             throw new IllegalArgumentException("imageName is required when dockerfilePath is not set.");

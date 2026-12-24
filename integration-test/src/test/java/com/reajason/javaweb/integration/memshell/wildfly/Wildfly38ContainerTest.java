@@ -30,18 +30,22 @@ public class Wildfly38ContainerTest extends AbstractContainerTest {
             // Suo5 closes the exchange before WildFly 38's internal request listener is destroyed,
             // causing a benign UT015005/UT000139 log after the functional assertion has passed.
             .assertLogs(false)
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.JAKARTA_SERVLET,
                     ShellType.JAKARTA_FILTER,
                     ShellType.JAKARTA_LISTENER,
-                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER
+                    ShellType.UNDERTOW_AGENT_SERVLET_HANDLER,
+                    ShellType.JAKARTA_RAW_WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .unSupportedShellTools(List.of(ShellTool.AntSword))
             .probeShellTypes(List.of(
                     ShellType.JAKARTA_SERVLET,
                     ShellType.JAKARTA_FILTER,
-                    ShellType.JAKARTA_LISTENER
+                    ShellType.JAKARTA_LISTENER,
+                    ShellType.JAKARTA_RAW_WEBSOCKET
             ))
             .build();
 

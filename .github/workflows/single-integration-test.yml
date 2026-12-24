@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       depend_tasks:
-        description: '前置构建任务，如 :boot:jar :generator:jar'
+        description: '前置构建任务，如 :memshell-party-boot:jar :memshell-party-core:jar'
         required: false
         default: ':vul:vul-webapp:war :vul:vul-webapp-expression:war :vul:vul-webapp-deserialize:war :vul:vul-webapp-jakarta:war'
         type: string
       test_class:
-        description: '测试用例类名，如 com.reajason.javaweb.integration.memshell.tomcat.Tomcat10WebSocketBypassNginxTest'
+        description: '测试用例类名，如 com.reajason.javaweb.integration.memshell.tomcat.Tomcat10WebSocketNginxTest'
         required: true
         type: string
 

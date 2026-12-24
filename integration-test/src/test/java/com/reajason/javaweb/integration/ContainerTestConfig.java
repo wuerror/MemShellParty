@@ -1,11 +1,10 @@
 package com.reajason.javaweb.integration;
 
 import com.reajason.javaweb.Server;
-import com.reajason.javaweb.packer.Packers;
 import lombok.Builder;
 import lombok.Getter;
 import net.bytebuddy.jar.asm.Opcodes;
-import org.apache.commons.lang3.tuple.Triple;
+import com.reajason.javaweb.utils.tuple.Triple;
 import org.testcontainers.containers.wait.strategy.WaitStrategy;
 import org.testcontainers.utility.MountableFile;
 
@@ -49,9 +48,9 @@ public class ContainerTestConfig {
     private final MountableFile pidScript;
 
     private final List<String> supportedShellTypes;
-    private final List<Packers> testPackers;
+    private final List<String> testPackers;
     private final List<String> probeShellTypes;
-    private final List<Triple<String, String, Packers>> unSupportedCases;
+    private final List<Triple<String, String, String>> unSupportedCases;
     private final List<String> unSupportedShellTools;
 
     @Builder.Default
@@ -64,11 +63,35 @@ public class ContainerTestConfig {
     private final boolean privilegedMode = false;
     @Builder.Default
     private final String networkAlias = "app";
+    private final String proxyTarget;
     private final Map<String, String> env;
     @Builder.Default
     private final boolean jakarta = false;
     @Builder.Default
     private final boolean enableJspPackerTest = true;
+    @Builder.Default
+    private final boolean agentPersist = false;
+    @Builder.Default
+    private final boolean filelessAgent = false;
+    @Builder.Default
+    private final boolean agentPersistForceStop = false;
+    private final String agentPersistStopCommand;
+    private final String agentPersistStartCommand;
+    private final String agentPersistReadyLog;
+    /**
+     * 持久化用例重启容器前执行一次，用于去掉镜像 entrypoint 在每次启动时重复执行的初始化动作。
+     * 此时应用已完成首次部署，重启只需要恢复服务，不需要再触发一次部署。
+     */
+    private final String agentPersistPrepareCommand;
+    @Builder.Default
+    private final long agentPersistReadyDelayMillis = 0L;
+
+    /**
+     * 目标容器是否提供 JSR-356 WebSocket 实现。
+     * 为 false 时，WebSocket 类型的用例逐条 skip，而不是从矩阵里静默消失。
+     */
+    @Builder.Default
+    private final boolean webSocketSupported = true;
 
     public static ContainerTestConfigBuilder tomcat(String imageName) {
         return builder()
@@ -125,12 +148,21 @@ public class ContainerTestConfig {
     }
 
     public static ContainerTestConfigBuilder webLogic(String imageName, String warDeployPath) {
+        int autoDeployIndex = warDeployPath.indexOf("/autodeploy/");
+        if (autoDeployIndex < 0) {
+            throw new IllegalArgumentException("WebLogic warDeployPath must be under autodeploy: " + warDeployPath);
+        }
+        String domainHome = warDeployPath.substring(0, autoDeployIndex);
         return builder()
                 .imageName(imageName)
                 .server(Server.WebLogic)
                 .warFile(ContainerTool.warFile)
                 .warDeployPath(warDeployPath)
                 .pidScript(ContainerTool.weblogicPid)
+                .agentPersistStopCommand("ADMIN_URL=t3://localhost:7001 "
+                        + domainHome + "/bin/stopWebLogic.sh")
+                .agentPersistStartCommand("nohup " + domainHome + "/bin/startWebLogic.sh"
+                        + " > /proc/1/fd/1 2>&1 &")
                 .exposedPort(7001);
     }
 

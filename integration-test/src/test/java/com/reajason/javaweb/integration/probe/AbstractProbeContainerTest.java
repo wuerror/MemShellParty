@@ -12,7 +12,7 @@ import com.reajason.javaweb.probe.payload.FilterProbeFactory;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.bytebuddy.jar.asm.Opcodes;
-import org.apache.commons.lang3.StringUtils;
+import com.reajason.javaweb.utils.StringUtils;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -23,6 +23,7 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.List;
 
 import static com.reajason.javaweb.integration.ShellAssertion.shellInjectIsOk;
@@ -66,7 +67,9 @@ public abstract class AbstractProbeContainerTest {
         if (config.getWaitStrategy() != null) {
             container.waitingFor(config.getWaitStrategy());
         } else if (StringUtils.isNotBlank(config.getHealthCheckPath())) {
-            container.waitingFor(Wait.forHttp(config.getHealthCheckPath()));
+            // 默认 60s 启动超时对 CI 高负载下的老旧服务器偏紧
+            container.waitingFor(Wait.forHttp(config.getHealthCheckPath())
+                    .withStartupTimeout(Duration.ofMinutes(2)));
         }
 
         container.withExposedPorts(config.getExposedPort());
@@ -138,10 +141,22 @@ public abstract class AbstractProbeContainerTest {
     }
 
     @Test
-    void testServerDetection() {
+    protected void testServerDetection() {
         String url = getUrl();
         String data = VulTool.post(url + "/b64", DetectionTool.getServerDetection());
-        assertEquals(getConfig().getServer(), data);
+        ProbeAssertion.assertServerDetected(getConfig().getServer(), data);
+        if (getConfig().isSupportsSpringWebMvc()) {
+            ProbeAssertion.assertServerDetected(Server.SpringWebMvc, data);
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    protected void testServerDetectionUnknownWriterResponseBody() {
+        Assumptions.assumeTrue(getConfig().isSupportsUnknownProbe(),
+                "Unknown writer probe test not supported for this server");
+        String url = getUrl();
+        ProbeAssertion.responseServerDetectionWithUnknownIsOk(url, getConfig().getServer(), getConfig().getTargetJdkVersion());
     }
 
     @Test
@@ -160,6 +175,28 @@ public abstract class AbstractProbeContainerTest {
                 "ScriptEngine test not supported for this server");
         String url = getUrl();
         ProbeAssertion.responseScriptEngineIsOk(url, getConfig().getServer(), getConfig().getTargetJdkVersion());
+    }
+
+    @Test
+    @SneakyThrows
+    protected void testCommandReqHeaderResponseHeader() {
+        Assumptions.assumeTrue(getConfig().isSupportsCommand(),
+                "Command test not supported for this server");
+        Assumptions.assumeTrue(getConfig().isSupportsResponseHeader(),
+                "ResponseHeader test not supported for this server");
+        String url = getUrl();
+        ProbeAssertion.responseHeaderCommandIsOk(url, getConfig().getServer(), getConfig().getTargetJdkVersion());
+    }
+
+    @Test
+    @SneakyThrows
+    protected void testCommandReqHeaderResponseHeaderChunked() {
+        Assumptions.assumeTrue(getConfig().isSupportsCommand(),
+                "Command test not supported for this server");
+        Assumptions.assumeTrue(getConfig().isSupportsResponseHeader(),
+                "ResponseHeader test not supported for this server");
+        String url = getUrl();
+        ProbeAssertion.responseHeaderCommandChunkedIsOk(url, getConfig().getServer(), getConfig().getTargetJdkVersion());
     }
 
     @Test
@@ -213,5 +250,16 @@ public abstract class AbstractProbeContainerTest {
                 "Spring WebMVC test not supported for this server");
         String url = getUrl();
         ProbeAssertion.responseCommandIsOk(url, Server.SpringWebMvc, getConfig().getTargetJdkVersion());
+    }
+
+    @Test
+    @SneakyThrows
+    protected void testCommandReqHeaderResponseHeaderSpring() {
+        Assumptions.assumeTrue(getConfig().isSupportsSpringWebMvc(),
+                "Spring WebMVC test not supported for this server");
+        Assumptions.assumeTrue(getConfig().isSupportsResponseHeader(),
+                "ResponseHeader test not supported for this server");
+        String url = getUrl();
+        ProbeAssertion.responseHeaderCommandIsOk(url, Server.SpringWebMvc, getConfig().getTargetJdkVersion());
     }
 }

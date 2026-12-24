@@ -34,9 +34,11 @@ public class SpringBoot2WarContainerTest extends AbstractContainerTest {
             .pidScript(ContainerTool.tomcatPid)
             .enableJspPackerTest(false)
             .targetJdkVersion(Opcodes.V1_8)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.SPRING_WEBMVC_INTERCEPTOR,
-                    ShellType.SPRING_WEBMVC_CONTROLLER_HANDLER
+                    ShellType.SPRING_WEBMVC_CONTROLLER_HANDLER,
+                    ShellType.SPRING_WEBMVC_AGENT_FRAMEWORK_SERVLET
             ))
             .testPackers(List.of(Packers.SpEL))
             .build();
@@ -68,7 +70,7 @@ public class SpringBoot2WarContainerTest extends AbstractContainerTest {
 
     @ParameterizedTest(name = "{0}|{1}{2}|{3}")
     @MethodSource("tomcatCasesProvider")
-    void testTomcat(String imageName, String shellType, String shellTool, Packers packer) {
+    void testTomcat(String imageName, String shellType, String shellTool, String packer) {
         runShellInject(TOMCAT_CONFIG, shellType, shellTool, packer);
     }
 

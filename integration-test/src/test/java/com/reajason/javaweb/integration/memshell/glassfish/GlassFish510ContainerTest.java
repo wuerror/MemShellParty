@@ -22,18 +22,25 @@ public class GlassFish510ContainerTest extends AbstractContainerTest {
             "reajason/glassfish:5.1.0",
             "/usr/local/glassfish5/glassfish/domains/domain1/autodeploy/app.war")
             .targetJdkVersion(Opcodes.V1_6)
+            .agentPersistReadyLog("JMXService")
+            .agentPersist(true)
+            .filelessAgent(true)
             .supportedShellTypes(List.of(
                     ShellType.FILTER,
                     ShellType.LISTENER,
                     ShellType.VALVE,
                     ShellType.AGENT_FILTER_CHAIN,
-                    ShellType.CATALINA_AGENT_CONTEXT_VALVE
+                    ShellType.CATALINA_AGENT_CONTEXT_VALVE,
+                    ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET
             ))
             .testPackers(List.of(Packers.JSP))
             .probeShellTypes(List.of(
                     ShellType.FILTER,
                     ShellType.LISTENER,
-                    ShellType.VALVE
+                    ShellType.VALVE,
+                    ShellType.WEBSOCKET,
+                    ShellType.RAW_WEBSOCKET
             ))
             .build();
 
